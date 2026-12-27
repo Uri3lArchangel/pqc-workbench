@@ -1,0 +1,23 @@
+{
+  "name": "pqc-workbench",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Local-first cryptographic inventory and post-quantum migration planning tools.",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "scan": "node packages/cli/pqc-workbench.mjs scan .",
+    "plan": "node packages/cli/pqc-workbench.mjs plan --target openssl-tls",
+    "test": "node --test packages/cli/*.test.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "6.4.0",
+    "vite": "8.4.6"
+  }
+}

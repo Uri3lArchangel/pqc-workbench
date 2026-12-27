@@ -1,0 +1,228 @@
+import { useState } from 'react';
+
+const GITHUB_URL = 'https://github.com/Uri3lArchangel/pqc-workbench';
+
+const sampleFindings = [
+  { system: 'payments-api', detail: 'RSA-OAEP', purpose: 'Key wrapping', owner: 'M. Okafor', state: 'Review' },
+  { system: 'edge-gateway', detail: 'X25519 · ML-KEM', purpose: 'TLS key exchange', owner: 'S. Chen', state: 'Staging' },
+  { system: 'signing-worker', detail: 'ECDSA P-256', purpose: 'Artifact signing', owner: 'A. Bello', state: 'Plan' },
+];
+
+function ArrowIcon({ diagonal = false }) {
+  return diagonal ? <span className="arrow diagonal" aria-hidden="true">↗</span> : <span className="arrow" aria-hidden="true">→</span>;
+}
+
+function BrandMark() {
+  return <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>;
+}
+
+function DownloadIcon() {
+  return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.75v9.1m0 0 3.25-3.25M10 11.85 6.75 8.6M3.4 13.5v2.8h13.2v-2.8" /></svg>;
+}
+
+const planSteps = [
+  ['Map the path', 'Confirm the OpenSSL build, TLS terminator, clients, proxies, and current handshake baseline.'],
+  ['Pilot in staging', 'Try a supported hybrid group only where both peers and the terminator support it.'],
+  ['Check real behavior', 'Verify the negotiated group, compatibility, message size, latency, CPU, and failure handling.'],
+  ['Review before rollout', 'Get service-owner and security review; keep a monitored rollout and tested rollback path.'],
+];
+
+function App() {
+  const [planOpen, setPlanOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
+  async function copyCommand() {
+    const command = 'node packages/cli/pqc-workbench.mjs scan /path/to/your/repo';
+    try {
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  function downloadSample() {
+    const data = {
+      schemaVersion: '1.0',
+      generatedAt: 'Illustrative sample only',
+      workspace: 'Northstar demo (fictional)',
+      findings: sampleFindings.map((finding, index) => ({
+        id: `sample-${index + 1}`,
+        system: finding.system,
+        candidate: finding.detail,
+        purpose: finding.purpose,
+        owner: finding.owner,
+        status: finding.state,
+      })),
+      limitations: [
+        'This bundled sample does not come from a real repository or deployment.',
+        'Candidate matches require engineering review and deployed-system validation.',
+      ],
+    };
+    const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = 'pqc-workbench-sample-report.json';
+    link.click();
+    URL.revokeObjectURL(blobUrl);
+    setDownloaded(true);
+    window.setTimeout(() => setDownloaded(false), 2000);
+  }
+
+  return (
+    <div className="site-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="PQC Workbench home">
+          <BrandMark />
+          <span>PQC <b>Workbench</b></span>
+        </a>
+        <nav className="nav-links" aria-label="Main navigation">
+          <a href="#workflow">Workflow</a>
+          <a href="#quickstart">Quickstart</a>
+          <a href="#trust">Trust</a>
+        </nav>
+        <div className="nav-actions">
+          <a className="nav-github" href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub <ArrowIcon diagonal /></a>
+          <a className="button button-small button-primary" href="#quickstart">Try the local tool <ArrowIcon /></a>
+        </div>
+      </header>
+
+      <main id="top">
+        <section className="hero wrap">
+          <div className="hero-copy">
+            <div className="eyebrow"><span className="pulse-dot" /> OPEN SOURCE · LOCAL FIRST · BUILT FOR ENGINEERS</div>
+            <h1>Make the PQC migration <em>legible.</em></h1>
+            <p className="hero-lede">Find cryptography candidates in your code. Turn the inventory into a staged migration plan your team can review and test.</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#quickstart">Start with a local scan <ArrowIcon /></a>
+              <a className="button button-quiet" href="#workflow">Explore the workflow <ArrowIcon /></a>
+            </div>
+            <div className="hero-proof">
+              <div className="avatars" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
+              <span><strong>No repo upload.</strong> The CLI scans on your machine.</span>
+            </div>
+          </div>
+
+          <div className="hero-visual" aria-label="Illustrative sample inventory dashboard">
+            <div className="visual-glow" />
+            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+            <div className="hero-cube"><span>KEY</span><i /><i /><i /></div>
+            <div className="floating-tag tag-top"><span className="tag-icon tag-lime">↗</span><span><b>Migration path</b><small>staged, reviewable</small></span></div>
+            <div className="floating-tag tag-bottom"><span className="tag-icon tag-blue">⌘</span><span><b>Local scan</b><small>source stays on device</small></span></div>
+            <div className="visual-caption"><span className="caption-lines" /><span>FROM CANDIDATE<br />TO CONFIDENT CHANGE</span></div>
+          </div>
+        </section>
+
+        <section className="dashboard-wrap wrap" aria-labelledby="workspace-heading">
+          <div className="dashboard-topline">
+            <div><span className="tiny-label">SAMPLE WORKSPACE</span><h2 id="workspace-heading">Northstar platform</h2></div>
+            <span className="sample-badge"><span /> DEMO DATA · FICTIONAL</span>
+          </div>
+          <div className="dashboard">
+            <aside className="sidebar" aria-label="Sample workspace sections">
+              <div className="side-brand"><BrandMark /><span>northstar</span></div>
+              <span className="side-label">WORKSPACE</span>
+              <a className="side-link active" href="#inventory"><span>▦</span> Overview</a>
+              <a className="side-link" href="#inventory"><span>◎</span> Inventory <b>07</b></a>
+              <a className="side-link" href="#workflow"><span>↗</span> Migration paths</a>
+              <a className="side-link" href="#quickstart"><span>⌘</span> Integrations</a>
+              <div className="sidebar-note"><span className="tiny-shield">✓</span><div><b>Local by default</b><small>Sample view only</small></div></div>
+            </aside>
+            <div className="dash-content" id="inventory">
+              <div className="dash-heading">
+                <div><span className="tiny-label">SAMPLE SNAPSHOT · NOT LIVE</span><h3>Migration overview</h3></div>
+                <button className="outline-button" type="button" onClick={downloadSample}><DownloadIcon /> {downloaded ? 'Downloaded' : 'Export sample'}</button>
+              </div>
+              <div className="metric-grid">
+                <article className="metric-card"><span className="metric-icon purple">▦</span><small>Systems mapped</small><strong>12</strong><span className="metric-foot">across 4 services</span></article>
+                <article className="metric-card"><span className="metric-icon amber">⌁</span><small>Review candidates</small><strong>07</strong><span className="metric-foot">heuristic matches</span></article>
+                <article className="metric-card"><span className="metric-icon green">↗</span><small>Plans in progress</small><strong>03</strong><span className="metric-foot">staging and review</span></article>
+              </div>
+              <div className="table-panel">
+                <div className="table-heading"><div><h4>Recent inventory</h4><p>Illustrative rows · not live scan results</p></div><button className="text-button" type="button" onClick={downloadSample}>Download JSON <ArrowIcon /></button></div>
+                <div className="table-scroll">
+                  <table>
+                    <thead><tr><th>SYSTEM</th><th>CANDIDATE</th><th>PURPOSE</th><th>OWNER</th><th>STATE</th></tr></thead>
+                    <tbody>{sampleFindings.map((finding) => (
+                      <tr key={finding.system}>
+                        <td><span className="system-icon">{finding.system.slice(0, 1).toUpperCase()}</span><b>{finding.system}</b></td>
+                        <td><span className="mono-pill">{finding.detail}</span></td>
+                        <td>{finding.purpose}</td>
+                        <td><span className="owner-dot">{finding.owner.split(' ').map((part) => part[0]).join('')}</span>{finding.owner}</td>
+                        <td><span className={`status status-${finding.state.toLowerCase()}`}><i />{finding.state}</span></td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+                <div className="sample-disclaimer"><span>i</span> This workspace is a visual example. The web app doesn’t connect to a repository or deployment.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="workflow-section wrap" id="workflow">
+          <div className="section-heading">
+            <div><span className="eyebrow">A MIGRATION WORKFLOW, NOT A MAGIC BUTTON</span><h2>One clear step at a time.</h2></div>
+            <p>Discovery, staged implementation, and evidence in one reviewable loop. The first supported setup path focuses on TLS key exchange.</p>
+          </div>
+          <div className="workflow-grid">
+            <article className="workflow-card"><span className="step-number">01</span><span className="workflow-icon scan-icon">⌕</span><h3>Find candidates</h3><p>Run the CLI on your machine to locate candidate crypto references and library mentions in source and config files.</p><span className="card-note"><i /> Local scan · no upload</span></article>
+            <article className="workflow-card"><span className="step-number">02</span><span className="workflow-icon plan-icon">⌘</span><h3>Plan a safe pilot</h3><p>Generate a scoped OpenSSL TLS planning aid with staging checks, compatibility questions, and rollback reminders.</p><span className="card-note"><i /> Plan only · no changes applied</span></article>
+            <article className="workflow-card"><span className="step-number">03</span><span className="workflow-icon verify-icon">✓</span><h3>Verify the behavior</h3><p>Measure the negotiated group, compatibility, handshake size, latency, and failure handling before production review.</p><span className="card-note"><i /> Validate in your environment</span></article>
+          </div>
+        </section>
+
+        <section className="planner-section" id="planner">
+          <div className="planner-grid wrap">
+            <div className="planner-copy">
+              <span className="eyebrow"><span className="pulse-dot" /> STAGING PLAN BUILDER</span>
+              <h2>Start with the edge.<br /><em>Know the checks.</em></h2>
+              <p>Choose the supported pilot path and get a practical checklist. It won’t edit configuration or touch a live service.</p>
+              <button className="button button-primary" type="button" onClick={() => setPlanOpen((open) => !open)} aria-expanded={planOpen} aria-controls="plan-steps">
+                {planOpen ? 'Hide the plan' : 'Build an OpenSSL TLS plan'} <ArrowIcon />
+              </button>
+              <span className="plan-boundary">Supported path: OpenSSL-backed TLS · plan only</span>
+            </div>
+            <div className={`plan-card ${planOpen ? 'plan-card-open' : ''}`} id="plan-steps">
+              <div className="plan-card-top"><span className="terminal-dot"><i /><i /><i /></span><span>migration-plan.md</span><span className="plan-readonly">READ ONLY</span></div>
+              <div className="plan-intro"><span className="plan-kicker">STAGING CHECKLIST</span><h3>Hybrid TLS key exchange</h3><p>Evaluate a supported path with both sides of the connection.</p></div>
+              {planOpen ? <>
+                <ol className="plan-list">{planSteps.map(([title, detail], index) => <li key={title}><span className="plan-index">0{index + 1}</span><div><b>{title}</b><p>{detail}</p></div></li>)}</ol>
+                <div className="plan-callout"><span>!</span><p>OpenSSL 3.5 documents hybrid groups such as <code>X25519MLKEM768</code>. Your terminator, build, and peers must support the chosen path.</p></div>
+                <div className="plan-card-footer"><span>⟲ &nbsp;Rollback is part of the plan</span><a href="https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/" target="_blank" rel="noreferrer">OpenSSL docs <ArrowIcon diagonal /></a></div>
+              </> : <div className="plan-preview"><span>01</span><p>Build the plan to reveal staging steps, compatibility checks, and rollback reminders.</p></div>}
+            </div>
+          </div>
+        </section>
+
+        <section className="quickstart-section wrap" id="quickstart">
+          <div className="quickstart-copy"><span className="eyebrow">OPEN SOURCE STARTER</span><h2>Keep the source<br />where it belongs.</h2><p>Clone the repo, install dependencies, and scan a local folder. The first release reports file paths and line numbers, never source snippets.</p><a className="button button-primary" href={GITHUB_URL} target="_blank" rel="noreferrer">View the GitHub repo <ArrowIcon diagonal /></a></div>
+          <div className="terminal-card">
+            <div className="terminal-head"><div><i /><i /><i /></div><span>LOCAL TERMINAL</span><span className="terminal-lock">⌑ &nbsp;ON DEVICE</span></div>
+            <div className="terminal-code"><span className="code-muted"># Clone the open-source workbench</span><br /><span className="code-prompt">$</span> git clone https://github.com/Uri3lArchangel/pqc-workbench.git<br /><span className="code-prompt">$</span> cd pqc-workbench<br /><span className="code-prompt">$</span> npm install<br /><span className="code-prompt">$</span> node packages/cli/pqc-workbench.mjs scan <span className="code-variable">./your-repo</span><br /><br /><span className="code-ok">✓</span> <span className="code-muted">Local scan · source files stay here</span></div>
+            <button className="copy-button" type="button" onClick={copyCommand} aria-label="Copy local scan command">{copied ? 'Copied' : 'Copy scan command'} <span>⧉</span></button>
+          </div>
+        </section>
+
+        <section className="trust-section wrap" id="trust">
+          <div className="trust-heading"><span className="eyebrow">BUILT AROUND REVIEW AND CONTROL</span><h2>Security starts with<br />honest boundaries.</h2></div>
+          <div className="trust-list">
+            <article><span className="trust-number">01</span><div><h3>Local-first by design</h3><p>The CLI runs locally. The hosted page uses bundled sample data and has no upload or scan endpoint.</p></div><span className="trust-check">✓</span></article>
+            <article><span className="trust-number">02</span><div><h3>Candidate matches, clearly labeled</h3><p>Heuristic matches need human review. A source reference alone can’t establish live behavior or risk.</p></div><span className="trust-check">✓</span></article>
+            <article><span className="trust-number">03</span><div><h3>Plans stay reviewable</h3><p>The setup aid produces a staging checklist. It doesn’t modify config, deploy, or certify a system.</p></div><span className="trust-check">✓</span></article>
+          </div>
+        </section>
+
+        <section className="standards-band">
+          <div className="wrap standards-inner"><div><span className="eyebrow">GROUNDED IN PUBLIC GUIDANCE</span><h2>Follow the standards. Test the stack.</h2></div><div className="standard-links"><a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography" target="_blank" rel="noreferrer">NIST PQC <ArrowIcon diagonal /></a><a href="https://csrc.nist.gov/Projects/crypto-agility" target="_blank" rel="noreferrer">NIST Crypto Agility <ArrowIcon diagonal /></a><a href="https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/" target="_blank" rel="noreferrer">OpenSSL 3.5 <ArrowIcon diagonal /></a></div></div>
+        </section>
+      </main>
+
+      <footer className="footer wrap"><a className="brand" href="#top"><BrandMark /><span>PQC <b>Workbench</b></span></a><span>Open-source tools for a careful migration.</span><div><a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a><a href="#trust">Security boundaries</a><a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography" target="_blank" rel="noreferrer">NIST guidance</a></div><small>© 2026 PQC Workbench · Sample data is fictional</small></footer>
+    </div>
+  );
+}
+
+export default App;
