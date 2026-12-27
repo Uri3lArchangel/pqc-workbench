@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const GITHUB_URL = 'https://github.com/Uri3lArchangel/pqc-workbench';
 const ENTERPRISE_DOC_URL = `${GITHUB_URL}/blob/main/docs/enterprise-readiness.md`;
@@ -33,6 +33,75 @@ function App() {
   const [planOpen, setPlanOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const [browserScan, setBrowserScan] = useState({ status: 'idle' });
+  const scanWorkerRef = useRef(null);
+  const folderInputRef = useRef(null);
+
+  useEffect(() => () => scanWorkerRef.current?.terminate(), []);
+
+  function startBrowserScan(event) {
+    const selection = event.currentTarget.files;
+    if (!selection?.length) return;
+    if (selection.length > 100_000) {
+      event.currentTarget.value = '';
+      setBrowserScan({ status: 'error', message: 'This selection exceeds the 100,000-entry safety limit. No files were scanned.' });
+      return;
+    }
+    const selectedFiles = Array.from(selection);
+    event.currentTarget.value = '';
+
+    scanWorkerRef.current?.terminate();
+    let worker;
+    try {
+      worker = new Worker(new URL('./scan.worker.js', import.meta.url), { type: 'module' });
+    } catch {
+      setBrowserScan({ status: 'error', message: 'The local scan worker could not start. No files were scanned.' });
+      return;
+    }
+    scanWorkerRef.current = worker;
+    setBrowserScan({ status: 'scanning', filesProcessed: 0, totalFiles: selectedFiles.length, findings: 0 });
+    worker.onmessage = (message) => {
+      if (message.data?.type === 'progress') {
+        setBrowserScan({ status: 'scanning', ...message.data });
+        return;
+      }
+      worker.terminate();
+      scanWorkerRef.current = null;
+      if (message.data?.type === 'complete') {
+        setBrowserScan({ status: 'complete', report: message.data.report });
+      } else {
+        setBrowserScan({ status: 'error', message: message.data?.message || 'Scan failed. No report was created.' });
+      }
+    };
+    worker.onerror = () => {
+      worker.terminate();
+      scanWorkerRef.current = null;
+      setBrowserScan({ status: 'error', message: 'The local scan worker stopped unexpectedly. No report was created.' });
+    };
+    worker.postMessage({
+      type: 'scan',
+      files: selectedFiles.map((file) => ({
+        file,
+        relativePath: file.webkitRelativePath || file.name,
+      })),
+    });
+  }
+
+  function cancelBrowserScan() {
+    scanWorkerRef.current?.terminate();
+    scanWorkerRef.current = null;
+    setBrowserScan({ status: 'cancelled' });
+  }
+
+  function downloadBrowserReport() {
+    if (browserScan.status !== 'complete') return;
+    const blobUrl = URL.createObjectURL(new Blob([JSON.stringify(browserScan.report, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = 'pqc-workbench-local-scan.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  }
 
   async function copyCommand() {
     const command = 'node packages/cli/pqc-workbench.mjs scan /path/to/your/repo';
@@ -89,7 +158,7 @@ function App() {
         </nav>
         <div className="nav-actions">
           <a className="nav-github" href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub <ArrowIcon diagonal /></a>
-          <a className="button button-small button-primary" href="#quickstart">Try the local tool <ArrowIcon /></a>
+          <a className="button button-small button-primary" href="#local-scan">Scan a folder <ArrowIcon /></a>
         </div>
       </header>
 
@@ -100,12 +169,12 @@ function App() {
             <h1>Make the PQC migration <em>legible.</em></h1>
             <p className="hero-lede">Find cryptography candidates in your code. Turn the inventory into a staged migration plan your team can review and test.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#quickstart">Start with a local scan <ArrowIcon /></a>
+              <a className="button button-primary" href="#local-scan">Scan a folder locally <ArrowIcon /></a>
               <a className="button button-quiet" href="#workflow">Explore the workflow <ArrowIcon /></a>
             </div>
             <div className="hero-proof">
               <div className="avatars" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
-              <span><strong>No repo upload.</strong> The CLI scans on your machine.</span>
+              <span><strong>No repo upload.</strong> Browser and CLI scans run on your device.</span>
             </div>
           </div>
 
@@ -163,6 +232,32 @@ function App() {
                 <div className="sample-disclaimer"><span>i</span> This workspace is a visual example. The web app doesn’t connect to a repository or deployment.</div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <section className="browser-scan-section wrap" id="local-scan">
+          <div className="browser-scan-heading">
+            <div><span className="eyebrow"><span className="pulse-dot" /> NO INSTALL · LOCAL BROWSER SCAN</span><h2>Choose a folder.<br />Keep source on your device.</h2></div>
+            <p>Select a code folder in Chrome or Edge. The scan runs in a browser worker, reads only selected files, and creates a report locally. The scan sends no files to a server.</p>
+          </div>
+          <div className="browser-scan-panel">
+            <div className="browser-scan-actions">
+              <div><span className="tiny-label">LOCAL HEURISTIC SCAN</span><h3>Find candidates and get next steps</h3><p>Use this for an early inventory. Findings need review; the public hosted scan is not qualified for regulated source code.</p></div>
+              <input ref={folderInputRef} className="browser-scan-input" type="file" multiple webkitdirectory="" directory="" onChange={startBrowserScan} aria-label="Choose a folder to scan" />
+              {browserScan.status === 'scanning' ? <button className="button button-quiet" type="button" onClick={cancelBrowserScan}>Cancel scan</button> : <button className="button button-primary" type="button" onClick={() => folderInputRef.current?.click()}>Choose code folder <ArrowIcon /></button>}
+            </div>
+            <p className="browser-scan-privacy"><strong>Local handling:</strong> selected file contents are read in memory and are not uploaded or stored by this page. Reports include relative paths and line numbers, not source snippets. Use a customer-controlled, independently reviewed deployment for regulated workloads.</p>
+
+            {browserScan.status === 'scanning' && <div className="browser-scan-progress" role="status" aria-live="polite"><div><strong>Scanning locally…</strong><span>{browserScan.filesProcessed || 0} / {browserScan.totalFiles} selected entries · {browserScan.findings || 0} candidates</span></div><progress max={browserScan.totalFiles || 1} value={browserScan.filesProcessed || 0} /></div>}
+            {browserScan.status === 'cancelled' && <div className="browser-scan-message" role="status">Scan cancelled. No report was created.</div>}
+            {browserScan.status === 'error' && <div className="browser-scan-message browser-scan-error" role="alert">{browserScan.message}</div>}
+
+            {browserScan.status === 'complete' && <div className="browser-scan-results" aria-live="polite">
+              <div className="browser-scan-results-heading"><div><span className="tiny-label">LOCAL REPORT · HEURISTIC CANDIDATES</span><h3>Review the evidence before planning a change</h3></div><button className="outline-button" type="button" onClick={downloadBrowserReport}><DownloadIcon /> Download JSON</button></div>
+              <div className="browser-scan-metrics"><article><span>Files scanned</span><strong>{browserScan.report.filesScanned.toLocaleString()}</strong></article><article><span>Files skipped</span><strong>{browserScan.report.filesSkipped.toLocaleString()}</strong></article><article><span>Candidate matches</span><strong>{browserScan.report.findings.length.toLocaleString()}</strong></article></div>
+              {browserScan.report.findings.length === 0 ? <p className="browser-scan-empty">{browserScan.report.filesScanned === 0 ? 'No supported source/config files were scanned. Choose a folder with code or configuration files.' : 'No candidate matches found. This does not prove that cryptography is absent.'}</p> : <div className="browser-scan-findings"><div className="browser-scan-table-wrap"><table><thead><tr><th>FILE</th><th>LINE</th><th>OBSERVATION</th><th>RECOMMENDED NEXT STEP</th></tr></thead><tbody>{browserScan.report.findings.slice(0, 200).map((finding, index) => <tr key={`${finding.file}-${finding.line}-${finding.ruleId}-${index}`}><td><code>{finding.file}</code></td><td>{finding.line}</td><td>{finding.label}</td><td>{finding.recommendedAction}</td></tr>)}</tbody></table></div>{browserScan.report.findings.length > 200 && <p className="browser-scan-truncated">Showing 200 candidates here. The downloaded report contains the full bounded result.</p>}</div>}
+              <p className="browser-scan-limitations">A match is not proof of active use or vulnerability. A PQC name is not proof of correct deployment. Files outside supported extensions, ignored folders, binary files, and oversized files are not evaluated.</p>
+            </div>}
           </div>
         </section>
 
@@ -258,7 +353,7 @@ function App() {
           </div>
           <div className="pricing-boundary">
             <span className="pricing-boundary-label">WHAT IS NOT FOR SALE YET</span>
-            <p>There is no hosted scanner subscription today. The public page is a static sample and the CLI is an early heuristic prototype. A private customer-hosted license comes after access controls, auditability, coverage measurement, and independent security review.</p>
+            <p>There is no hosted scanner subscription today. The dashboard is fictional and both browser and CLI scanners are early heuristic prototypes. A private customer-hosted license comes after access controls, auditability, coverage measurement, and independent security review.</p>
             <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">Read market focus and scope <ArrowIcon diagonal /></a>
           </div>
         </section>
@@ -275,7 +370,7 @@ function App() {
         <section className="trust-section wrap" id="trust">
           <div className="trust-heading"><span className="eyebrow">BUILT AROUND REVIEW AND CONTROL</span><h2>Security starts with<br />honest boundaries.</h2></div>
           <div className="trust-list">
-            <article><span className="trust-number">01</span><div><h3>Local-first by design</h3><p>The CLI runs locally. The hosted page uses bundled sample data and has no upload or scan endpoint.</p></div><span className="trust-check">✓</span></article>
+            <article><span className="trust-number">01</span><div><h3>Local-first by design</h3><p>The browser scanner reads selected files in a local worker and the CLI runs on your machine. There is no upload or server-side scan endpoint.</p></div><span className="trust-check">✓</span></article>
             <article><span className="trust-number">02</span><div><h3>Candidate matches, clearly labeled</h3><p>Heuristic matches need human review. A source reference alone can’t establish live behavior or risk.</p></div><span className="trust-check">✓</span></article>
             <article><span className="trust-number">03</span><div><h3>Plans stay reviewable</h3><p>The setup aid produces a staging checklist. It doesn’t modify config, deploy, or certify a system.</p></div><span className="trust-check">✓</span></article>
           </div>

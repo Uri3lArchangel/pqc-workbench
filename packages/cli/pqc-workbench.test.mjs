@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { createOpenSslTlsPlan, scanDirectory } from './pqc-workbench.mjs';
+import { normalizeSelectedFiles, scanSelectedFiles, scanTextFile } from '../shared/scan-engine.mjs';
 
 test('reports classical candidates and PQC names without exposing source lines', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'pqc-workbench-'));
@@ -71,4 +72,87 @@ test('generates a planning aid with explicit staging and scope boundaries', () =
   assert.match(plan, /does not change configuration/);
   assert.match(plan, /X25519MLKEM768/);
   assert.match(plan, /does not migrate certificates/);
+});
+
+test('browser selection strips the chosen root and ignores excluded directories', () => {
+  const selection = normalizeSelectedFiles([
+    { name: 'main.ts', webkitRelativePath: 'payments/src/main.ts' },
+    { name: 'dependency.js', webkitRelativePath: 'payments/node_modules/pkg/dependency.js' },
+    { name: 'notes.md', webkitRelativePath: 'payments/notes.md' },
+  ]);
+  assert.equal(selection.length, 1);
+  assert.equal(selection[0].relativePath, 'src/main.ts');
+});
+
+test('browser selection rejects traversal-shaped relative paths', () => {
+  assert.throws(
+    () => normalizeSelectedFiles([{ name: 'secret.js', webkitRelativePath: 'repo/../secret.js' }]),
+    /invalid relative file path/,
+  );
+});
+
+test('shared scan engine returns line-based actions without source snippets', () => {
+  const findings = scanTextFile('src/edge.ts', 'const group = "X25519MLKEM768";\r\nconst key = "RSA-OAEP";');
+  assert.equal(findings.length, 2);
+  assert.equal(findings[0].file, 'src/edge.ts');
+  assert.equal(findings[0].line, 1);
+  assert.match(findings[0].recommendedAction, /not proof/);
+  assert.ok(findings.every((finding) => !('snippet' in finding)));
+});
+
+test('shared scan engine stops without returning a partial file result at its finding cap', () => {
+  assert.throws(
+    () => scanTextFile('src/edge.ts', 'RSA\nECDSA', { maxFindings: 1 }),
+    /finding safety limit\. No partial report was returned\./,
+  );
+});
+
+test('browser-local scan processes selected files, excludes dependencies, and emits safe report rows', async () => {
+  const asFile = (relativePath, content) => Object.assign(new Blob([content]), {
+    name: relativePath.split('/').at(-1),
+    webkitRelativePath: relativePath,
+  });
+  const report = await scanSelectedFiles([
+    asFile('checkout/src/edge.ts', 'const group = "X25519MLKEM768";\nconst key = "RSA-OAEP";'),
+    asFile('checkout/node_modules/pkg/index.js', 'const key = "ECDSA";'),
+    asFile('checkout/README.md', 'RSA'),
+  ], { generatedAt: () => '2026-12-25T00:00:00.000Z' });
+
+  assert.equal(report.generatedAt, '2026-12-25T00:00:00.000Z');
+  assert.equal(report.filesScanned, 1);
+  assert.equal(report.filesSkipped, 2);
+  assert.equal(report.findings.length, 2);
+  assert.equal(report.findings[0].file, 'src/edge.ts');
+  assert.ok(report.findings.every((finding) => !('snippet' in finding)));
+  assert.match(report.limitations.join(' '), /not qualified for regulated production/);
+});
+
+test('browser-local scan preserves folder paths carried separately from File objects', async () => {
+  const file = new Blob(['RSA-OAEP']);
+  const report = await scanSelectedFiles([
+    { file, relativePath: 'checkout/services/payments/edge.ts' },
+  ], { generatedAt: () => '2026-12-25T00:00:00.000Z' });
+
+  assert.equal(report.filesScanned, 1);
+  assert.equal(report.findings[0].file, 'services/payments/edge.ts');
+});
+
+test('browser-local scan fails closed on byte and finding budgets', async () => {
+  const asFile = (relativePath, content) => Object.assign(new Blob([content]), {
+    name: relativePath.split('/').at(-1),
+    webkitRelativePath: relativePath,
+  });
+
+  await assert.rejects(
+    () => scanSelectedFiles([asFile('repo/a.js', 'RSA')], {
+      limits: { maxFileBytes: 10, maxFiles: 10, maxEntries: 10, maxDepth: 5, maxTotalBytes: 2, maxFindings: 10 },
+    }),
+    /cumulative source limit\. No report was created\./,
+  );
+  await assert.rejects(
+    () => scanSelectedFiles([asFile('repo/a.js', 'RSA\nECDSA')], {
+      limits: { maxFileBytes: 100, maxFiles: 10, maxEntries: 10, maxDepth: 5, maxTotalBytes: 100, maxFindings: 1 },
+    }),
+    /finding safety limit\. No partial report was returned\./,
+  );
 });

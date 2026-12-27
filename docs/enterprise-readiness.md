@@ -2,7 +2,7 @@
 
 ## Current status
 
-PQC Workbench is an early prototype. The public web page is a static sample dashboard. The local CLI uses a small set of text patterns and emits heuristic candidates; it is not a complete cryptographic inventory, vulnerability scanner, or compliance assessment. It has not been independently audited, penetration tested, or qualified for regulated production use. Do not send sensitive source, configurations, credentials, key material, or customer data to the public demo or this public repository.
+PQC Workbench is an early prototype. The public page has a static sample dashboard and a browser-local folder scanner. The browser scan runs in a web worker without a source upload or server-side scan endpoint, but it is delivered as public JavaScript and is not a customer-controlled execution environment. Do not use the public Vercel deployment with regulated source. The local CLI and browser scanner use a small set of text patterns and emit heuristic candidates; neither is a complete cryptographic inventory, vulnerability scanner, or compliance assessment. The project has not been independently audited, penetration tested, or qualified for regulated production use. Do not send sensitive source, configurations, credentials, key material, or customer data to the public demo or this public repository.
 
 The current CLI is designed to read local files and make no network requests. It skips hidden and selected build/dependency folders, symbolic links, binary-looking files, and oversized files. It applies bounded file, traversal, byte, and finding limits. These controls reduce accidental exposure and resource exhaustion; they are not a sandbox against a hostile local process or filesystem.
 
@@ -16,7 +16,7 @@ For banks and critical infrastructure, the default product architecture should r
 - An optional control plane should receive only the minimum reviewed inventory evidence that the customer chooses to share. It must not receive private keys, secrets, source snippets, or raw production configuration by default.
 - Production changes remain outside the scanner. A separate change process requires service-owner approval, staged verification, monitoring, and a tested rollback.
 
-This deployment model is a product direction, not a capability delivered by this repository today.
+This deployment model is a product direction, not a packaged one-click capability delivered by this repository today. The browser-local scan improves evaluation for non-regulated source; production use requires a customer-controlled, signed and independently reviewed package.
 
 ```mermaid
 flowchart LR

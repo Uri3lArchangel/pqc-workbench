@@ -28,7 +28,7 @@ Prices are initial planning ranges in USD for scoped services, not quotes from a
 
 ### Software pricing later
 
-Do not sell a hosted scanning subscription today. The web page is a static sample and the CLI is an early heuristic prototype. After the customer-hosted runner, identity and access controls, audit trail, update process, evidence store, and independent security review exist, test a private-runner license around **$15,000–$40,000 per year per business unit**. Isolated, air-gapped, or multi-entity deployments should be custom-scoped only after those capabilities and support obligations exist. Treat these as future pricing hypotheses, not available products.
+Do not sell a hosted scanning subscription today. The dashboard is a static sample; the browser-local scanner and CLI are early heuristic prototypes. The browser convenience path is for evaluation only and should not receive regulated source. After a signed customer-hosted runner, identity and access controls, audit trail, update process, evidence store, and independent security review exist, test a private-runner license around **$15,000–$40,000 per year per business unit**. Isolated, air-gapped, or multi-entity deployments should be custom-scoped only after those capabilities and support obligations exist. Treat these as future pricing hypotheses, not available products.
 
 ## What “implementation” means
 
