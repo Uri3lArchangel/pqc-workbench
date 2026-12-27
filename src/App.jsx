@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 const GITHUB_URL = 'https://github.com/Uri3lArchangel/pqc-workbench';
 const ENTERPRISE_DOC_URL = `${GITHUB_URL}/blob/main/docs/enterprise-readiness.md`;
+const MARKET_DOC_URL = `${GITHUB_URL}/blob/main/docs/pricing-and-market-entry.md`;
 
 const sampleFindings = [
   { system: 'payments-api', detail: 'RSA-OAEP', purpose: 'Key wrapping', owner: 'M. Okafor', state: 'Review' },
@@ -82,6 +83,7 @@ function App() {
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#workflow">Workflow</a>
           <a href="#services">Services</a>
+          <a href="#pricing">Pricing</a>
           <a href="#quickstart">Quickstart</a>
           <a href="#trust">Trust</a>
         </nav>
@@ -202,7 +204,7 @@ function App() {
         <section className="service-section wrap" id="services">
           <div className="service-heading">
             <div><span className="eyebrow">PRIVATE ASSESSMENT PATH</span><h2>Evidence first.<br />Migration with control.</h2></div>
-            <p>For banks and critical infrastructure, a responsible engagement starts with an agreed scope, a customer-controlled inventory, and a prioritized roadmap. A non-production pilot is reviewed with the customer’s engineering and security teams before any production change.</p>
+            <p>For payment APIs and financial infrastructure, start with an agreed scope, customer-controlled discovery, and a prioritized roadmap. A non-production pilot is reviewed with the customer’s engineering and security teams before any production change.</p>
           </div>
           <div className="service-grid">
             <article><span className="service-number">01</span><h3>Map crypto use</h3><p>Identify where key establishment, signatures, certificates, and symmetric encryption appear, and record what evidence supports each finding.</p><span className="service-deliverable">DELIVERABLE · INVENTORY + COVERAGE GAPS</span></article>
@@ -213,6 +215,51 @@ function App() {
             <span className="service-boundary-label">CURRENT MATURITY</span>
             <p>The public scanner is an early heuristic prototype. It is not validated for regulated production and does not certify that a system is safe. Customer work must use approved access and handling rules; never send keys, secrets, or confidential source to the public repo or demo.</p>
             <a href={ENTERPRISE_DOC_URL} target="_blank" rel="noreferrer">Read the readiness requirements <ArrowIcon diagonal /></a>
+          </div>
+        </section>
+
+        <section className="pricing-section wrap" id="pricing">
+          <div className="pricing-heading">
+            <div><span className="eyebrow">DESIGN-PARTNER PRICING</span><h2>Start small.<br />Prove the boundary.</h2></div>
+            <p>Indicative service ranges in USD. Begin with a customer-controlled assessment of one product and one bounded TLS path; expand only when the evidence supports it.</p>
+          </div>
+          <div className="pricing-grid">
+            <article className="pricing-card">
+              <span className="pricing-kicker">OPEN SOURCE</span>
+              <h3>Community</h3>
+              <p className="pricing-amount">$0</p>
+              <p className="pricing-description">Use the local CLI and planning aid for self-directed discovery.</p>
+              <ul><li>Runs on your machine</li><li>Heuristic source/config matches</li><li>No hosted scan or support SLA</li></ul>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer">Get the CLI <ArrowIcon diagonal /></a>
+              <span className="pricing-status">AVAILABLE · EARLY PROTOTYPE</span>
+            </article>
+            <article className="pricing-card pricing-featured">
+              <span className="pricing-kicker">FIRST PAID ENGAGEMENT</span>
+              <h3>Readiness sprint</h3>
+              <p className="pricing-amount">$2.5k–$4k <small>design partners</small></p>
+              <p className="pricing-description">A two-week review of one product and up to ten agreed service boundaries.</p>
+              <ul><li>Customer-run evidence collection</li><li>Coverage gaps and uncertainty called out</li><li>Prioritized roadmap plus one TLS pilot scope</li></ul>
+              <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">See the proposed scope <ArrowIcon diagonal /></a>
+              <span className="pricing-status">PROPOSED · REQUIRES QUALIFIED REVIEWER</span>
+            </article>
+            <article className="pricing-card">
+              <span className="pricing-kicker">STAGING ONLY</span>
+              <h3>TLS pilot</h3>
+              <p className="pricing-amount">$10k–$25k <small>per boundary</small></p>
+              <p className="pricing-description">A four-to-six-week, partner-led pilot for one non-production TLS edge.</p>
+              <ul><li>Both-peer compatibility and performance checks</li><li>Reviewed staging change and rollback evidence</li><li>Customer change control before production</li></ul>
+              <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">Review pilot details <ArrowIcon diagonal /></a>
+              <span className="pricing-status">PARTNER-LED · NOT AUTOMATIC MIGRATION</span>
+            </article>
+          </div>
+          <div className="pricing-retainer">
+            <div><span className="pricing-kicker">AFTER A SUCCESSFUL PILOT</span><h3>Migration partner support</h3><p>One team and one active workstream, scoped monthly with a three-month minimum.</p></div>
+            <strong>$5k–$12k <small>/ month</small></strong>
+          </div>
+          <div className="pricing-boundary">
+            <span className="pricing-boundary-label">WHAT IS NOT FOR SALE YET</span>
+            <p>There is no hosted scanner subscription today. The public page is a static sample and the CLI is an early heuristic prototype. A private customer-hosted license comes after access controls, auditability, coverage measurement, and independent security review.</p>
+            <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">Read market focus and scope <ArrowIcon diagonal /></a>
           </div>
         </section>
 

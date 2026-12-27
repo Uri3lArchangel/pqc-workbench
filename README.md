@@ -42,6 +42,10 @@ The CLI runs locally and does not make network requests. It skips dependency/bui
 
 The intended direction is customer-controlled discovery and reviewed migration support: work inside the customer boundary, report evidence and coverage, and keep production changes behind customer change control. The current prototype is not a bank-ready scanner or service platform. See [enterprise readiness and service scope](docs/enterprise-readiness.md) for the target architecture and release gates.
 
+## Market entry and proposed pricing
+
+The proposed first beachhead is API-first payment infrastructure, starting with a customer-controlled readiness sprint and a bounded non-production TLS pilot. [Pricing, target segments, outreach guidance, and service boundaries](docs/pricing-and-market-entry.md) are planning material; they do not represent a hosted scanner subscription or a claim that any named company is vulnerable.
+
 ## Development
 
 ```powershell
