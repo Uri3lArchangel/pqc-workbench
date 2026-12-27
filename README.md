@@ -6,7 +6,7 @@ Local-first cryptographic inventory and post-quantum migration planning for engi
 
 ## Web demo status
 
-The interface is a sample workspace. Its findings are illustrative and are not connected to a real repository or deployment. Until a hosted deployment is linked here, run the app locally with `npm run dev`.
+The public static demo is available at [pqc-workbench.vercel.app](https://pqc-workbench.vercel.app/). It serves a sample workspace with fictional, illustrative findings; it is not connected to a real repository or deployment. The web app has no account, upload, analytics, or scan API. To run the app locally, use `npm run dev`.
 
 ## Run locally
 
