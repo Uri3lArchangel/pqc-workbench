@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { lstat, readdir, readFile, writeFile } from 'node:fs/promises';
+import { constants as fsConstants } from 'node:fs';
+import { lstat, open, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -78,27 +79,65 @@ export async function scanDirectory(inputPath, {
         throw new Error(`Scan stopped before exceeding the ${maxTotalBytes.toLocaleString()} byte cumulative source limit.`);
       }
 
-      let content;
+      let handle;
+      let openedInfo;
       try {
-        content = await readFile(absolutePath);
+        const noFollow = fsConstants.O_NOFOLLOW ?? 0;
+        handle = await open(absolutePath, fsConstants.O_RDONLY | noFollow);
+        openedInfo = await handle.stat();
       } catch {
         filesSkipped += 1;
+        if (handle) await handle.close().catch(() => {});
         continue;
       }
-      if (content.byteLength > maxFileBytes || content.includes(0)) {
-        filesSkipped += 1;
-        continue;
-      }
-      if (totalBytesScanned + content.byteLength > maxTotalBytes) {
-        throw new Error(`Scan stopped before exceeding the ${maxTotalBytes.toLocaleString()} byte cumulative source limit.`);
-      }
-      filesScanned += 1;
-      totalBytesScanned += content.byteLength;
 
-      const text = content.toString('utf8');
-      const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
-      const fileFindings = scanTextFile(relativePath, text, { maxFindings, findingCount: findings.length });
-      for (const finding of fileFindings) findings.push(finding);
+      const identityChanged = fileInfo.dev !== openedInfo.dev || fileInfo.ino !== openedInfo.ino;
+      if (!openedInfo.isFile() || identityChanged || openedInfo.size > maxFileBytes) {
+        filesSkipped += 1;
+        await handle.close().catch(() => {});
+        continue;
+      }
+
+      try {
+        if (totalBytesScanned + openedInfo.size > maxTotalBytes) {
+          throw new Error(`Scan stopped before exceeding the ${maxTotalBytes.toLocaleString()} byte cumulative source limit.`);
+        }
+
+        const boundedContent = Buffer.allocUnsafe(maxFileBytes + 1);
+        let bytesRead = 0;
+        try {
+          while (bytesRead < boundedContent.byteLength) {
+            const result = await handle.read(boundedContent, bytesRead, boundedContent.byteLength - bytesRead, bytesRead);
+            if (result.bytesRead === 0) break;
+            bytesRead += result.bytesRead;
+          }
+        } catch {
+          filesSkipped += 1;
+          continue;
+        }
+        if (bytesRead > maxFileBytes) {
+          filesSkipped += 1;
+          continue;
+        }
+        const content = boundedContent.subarray(0, bytesRead);
+        if (content.includes(0)) {
+          filesSkipped += 1;
+          continue;
+        }
+        if (totalBytesScanned + content.byteLength > maxTotalBytes) {
+          throw new Error(`Scan stopped before exceeding the ${maxTotalBytes.toLocaleString()} byte cumulative source limit.`);
+        }
+
+        filesScanned += 1;
+        totalBytesScanned += content.byteLength;
+
+        const text = content.toString('utf8');
+        const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
+        const fileFindings = scanTextFile(relativePath, text, { maxFindings, findingCount: findings.length });
+        for (const finding of fileFindings) findings.push(finding);
+      } finally {
+        if (handle) await handle.close().catch(() => {});
+      }
     }
   }
 

@@ -210,6 +210,9 @@ td:first-child b { font-weight: 600; }
 .planner-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 62px; align-items: center; }
 .planner-copy h2 { margin: 20px 0 13px; font-size: 42px; line-height: 1.14; letter-spacing: -.075em; }
 .planner-copy > p { max-width: 380px; color: #96a3b2; font-size: 11px; line-height: 1.8; }
+.use-case-label { display: block; margin-top: 22px; color: #d3dce5; font-size: 10px; font-weight: 650; }
+.use-case-select { width: 100%; max-width: 390px; min-height: 42px; display: block; margin-top: 8px; padding: 0 12px; border: 1px solid rgba(178,198,216,.19); border-radius: 5px; color: #e5ecf2; background: #111a26; font: 10px var(--sans); }
+.use-case-select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .planner-copy .button { margin-top: 16px; }
 .plan-boundary { display: block; margin-top: 16px; color: #788697; font: 8px var(--mono); }
 .plan-card { overflow: hidden; border: 1px solid rgba(170,198,211,.18); border-radius: 9px; background: rgba(12,18,27,.94); box-shadow: 0 25px 55px rgba(0,0,0,.25); }
@@ -237,8 +240,12 @@ td:first-child b { font-weight: 600; }
 .plan-callout > span { width: 13px; height: 13px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: rgba(243,200,121,.18); color: var(--amber); font: 8px var(--mono); }
 .plan-callout p { margin: 0; color: #aca99e; font-size: 7px; line-height: 1.65; }
 .plan-callout code { color: #e7d7a8; font: 7px var(--mono); }
+.plan-download-row { display: flex; align-items: center; gap: 12px; padding: 0 23px 12px; }
+.plan-download-row > span { color: #7f8d9c; font-size: 8px; }
 .plan-card-footer { display: flex; justify-content: space-between; gap: 10px; padding: 11px 15px; border-top: 1px solid rgba(174,195,216,.08); color: #7e8b9b; font: 7px var(--mono); }
 .plan-card-footer a { color: #b7d68b; }
+.plan-references { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 14px; }
+.plan-references a { white-space: nowrap; }
 .plan-card-footer .arrow { font-size: 10px; }
 .plan-card-open { border-color: rgba(186,252,109,.3); box-shadow: 0 25px 65px rgba(0,0,0,.3), 0 0 45px rgba(186,252,109,.05); }
 
@@ -410,6 +417,7 @@ td:first-child b { font-weight: 600; }
   .plan-intro { padding-inline: 15px; }
   .plan-preview { padding-inline: 15px; }
   .plan-callout { margin-inline: 15px; }
+  .plan-download-row { align-items: flex-start; flex-direction: column; padding-inline: 15px; }
   .plan-card-footer { font-size: 6px; }
   .quickstart-section { grid-template-columns: 1fr; gap: 28px; padding-block: 75px; }
   .service-section { padding-block: 14px 75px; }

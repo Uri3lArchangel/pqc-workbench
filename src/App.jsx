@@ -22,20 +22,78 @@ function DownloadIcon() {
   return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.75v9.1m0 0 3.25-3.25M10 11.85 6.75 8.6M3.4 13.5v2.8h13.2v-2.8" /></svg>;
 }
 
-const planSteps = [
-  ['Map the path', 'Confirm the OpenSSL build, TLS terminator, clients, proxies, and current handshake baseline.'],
-  ['Pilot in staging', 'Try a supported hybrid group only where both peers and the terminator support it.'],
-  ['Check real behavior', 'Verify the negotiated group, compatibility, message size, latency, CPU, and failure handling.'],
-  ['Review before rollout', 'Get service-owner and security review; keep a monitored rollout and tested rollback path.'],
-];
+const useCasePlans = {
+  tls: {
+    name: 'TLS and API key establishment', shortName: 'TLS / API',
+    standard: 'ML-KEM (FIPS 203), evaluated through a supported hybrid key-exchange option where both peers allow it.',
+    fit: 'ML-KEM establishes a shared secret. The exact hybrid group and implementation depend on the TLS terminator, library build, and client support.',
+    steps: [
+      ['Map the connection', 'Identify TLS terminators, proxies, client populations, library builds, and the current handshake baseline.'],
+      ['Check supported choices', 'Compare the protocol and provider options already supported by both ends. Do not assume a library version enables a group by default.'],
+      ['Pilot in staging', 'Enable the selected supported path in a representative non-production environment and verify the negotiated group.'],
+      ['Review rollout evidence', 'Measure interoperability, handshake size, latency, CPU, failure behavior, monitoring, and rollback before change approval.'],
+    ],
+    refs: [{ label: 'NIST FIPS 203 · ML-KEM', url: 'https://csrc.nist.gov/pubs/fips/203/final' }, { label: 'OpenSSL TLS configuration', url: 'https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/' }],
+  },
+  signing: {
+    name: 'Application and artifact signing', shortName: 'Signing',
+    standard: 'ML-DSA (FIPS 204) or SLH-DSA (FIPS 205), selected against the signing ecosystem and operational requirements.',
+    fit: 'These are post-quantum digital signature standards. They do not replace key establishment or symmetric data encryption.',
+    steps: [
+      ['Map what is signed', 'List artifacts, documents, update packages, identities, signing services, and every verifier.'],
+      ['Check implementation support', 'Verify maintained library, HSM, key-management, build, and verifier support for the selected standardized signature.'],
+      ['Pilot end to end', 'Test signature creation, validation, revocation or rotation, compatibility, throughput, and larger signatures.'],
+      ['Preserve trust and recovery', 'Plan key custody, dual-sign or transition policy where required, verifier rollout, incident response, and rollback.'],
+    ],
+    refs: [{ label: 'NIST FIPS 204 · ML-DSA', url: 'https://csrc.nist.gov/pubs/fips/204/final' }, { label: 'NIST FIPS 205 · SLH-DSA', url: 'https://csrc.nist.gov/pubs/fips/205/final' }],
+  },
+  pki: {
+    name: 'Certificates and public key infrastructure', shortName: 'Certificates / PKI',
+    standard: 'ML-DSA (FIPS 204) or SLH-DSA (FIPS 205) for signature roles, only where the CA, clients, and trust ecosystem support them.',
+    fit: 'A certificate migration spans issuers, trust stores, protocols, devices, and operations. A standardized signature alone does not make a certificate ecosystem compatible.',
+    steps: [
+      ['Map the trust chain', 'Identify roots, intermediates, issuers, enrollment, relying parties, devices, and certificate lifetimes.'],
+      ['Check ecosystem constraints', 'Confirm CA, protocol, browser or client, device, HSM, and trust-store support and certificate-size limits.'],
+      ['Test a bounded chain', 'Issue and validate test certificates in a controlled environment across representative clients and services.'],
+      ['Plan staged trust changes', 'Define rollover, dual-chain or transition behavior, revocation, monitoring, recovery, and owner approvals.'],
+    ],
+    refs: [{ label: 'NIST FIPS 204 · ML-DSA', url: 'https://csrc.nist.gov/pubs/fips/204/final' }, { label: 'NIST FIPS 205 · SLH-DSA', url: 'https://csrc.nist.gov/pubs/fips/205/final' }],
+  },
+  data: {
+    name: 'Data encryption and key wrapping', shortName: 'Data encryption',
+    standard: 'ML-KEM (FIPS 203) can establish a secret for a standardized key-establishment or envelope-encryption construction; symmetric cryptography still encrypts the data.',
+    fit: 'Do not replace AES with ML-KEM. Use a maintained library and standardized composition for the KEM, KDF, and authenticated encryption roles.',
+    steps: [
+      ['Map data and keys', 'Record data lifetimes, encryption boundaries, key-encryption keys, data keys, backups, and recovery dependencies.'],
+      ['Select the right primitive roles', 'Choose a standardized KEM only for key establishment and an approved symmetric AEAD for data encryption.'],
+      ['Check key lifecycle support', 'Verify library, HSM, backup, rotation, recovery, and recipient compatibility for the exact construction.'],
+      ['Test recovery and operations', 'Validate ciphertext formats, key rotation, failure recovery, performance, and rollback with test data.'],
+    ],
+    refs: [{ label: 'NIST FIPS 203 · ML-KEM', url: 'https://csrc.nist.gov/pubs/fips/203/final' }],
+  },
+  messaging: {
+    name: 'Messaging and end-to-end encryption', shortName: 'Messaging',
+    standard: 'A protocol-defined post-quantum or hybrid key-establishment path, potentially using ML-KEM (FIPS 203) where the protocol and maintained implementation support it.',
+    fit: 'There is no universal drop-in switch for end-to-end messaging. The full protocol, client fleet, identity, key distribution, downgrade behavior, and recovery model must be reviewed together.',
+    steps: [
+      ['Name the protocol and threat model', 'Document protocol version, clients, identity model, group behavior, device linking, and attacker assumptions.'],
+      ['Follow protocol-maintainer guidance', 'Choose only a standardized path that the protocol and maintained libraries explicitly support.'],
+      ['Test the whole client ecosystem', 'Verify enrollment, prekeys or key distribution, mixed-version behavior, downgrade resistance, groups, and recovery.'],
+      ['Review with protocol specialists', 'Assess security properties, interoperability, performance, upgrade cadence, and rollback before deployment.'],
+    ],
+    refs: [{ label: 'NIST FIPS 203 · ML-KEM', url: 'https://csrc.nist.gov/pubs/fips/203/final' }, { label: 'NIST PQC project', url: 'https://csrc.nist.gov/Projects/Post-Quantum-Cryptography' }],
+  },
+};
 
 function App() {
   const [planOpen, setPlanOpen] = useState(false);
+  const [selectedUseCase, setSelectedUseCase] = useState('tls');
   const [copied, setCopied] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [browserScan, setBrowserScan] = useState({ status: 'idle' });
   const scanWorkerRef = useRef(null);
   const folderInputRef = useRef(null);
+  const pathway = useCasePlans[selectedUseCase];
 
   useEffect(() => () => scanWorkerRef.current?.terminate(), []);
 
@@ -142,6 +200,31 @@ function App() {
     window.setTimeout(() => setDownloaded(false), 2000);
   }
 
+  function downloadPathwayBrief() {
+    const lines = [
+      `# PQC Workbench integration pathway: ${pathway.name}`,
+      '',
+      `## Standards pathway`,
+      pathway.standard,
+      '',
+      `## Integration checks`,
+      ...pathway.steps.map(([title, detail], index) => `${index + 1}. **${title}:** ${detail}`),
+      '',
+      `## Fit and boundary`,
+      pathway.fit,
+      'This brief maps a use case to published standards and review questions. It does not install a library, modify configuration, or deploy cryptography. Confirm provider, protocol, version, platform, and operational support in the customer environment.',
+      '',
+      '## References',
+      ...pathway.refs.map((reference) => `- [${reference.label}](${reference.url})`),
+    ].join('\n');
+    const blobUrl = URL.createObjectURL(new Blob([lines], { type: 'text/markdown' }));
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = `pqc-${selectedUseCase}-integration-pathway.md`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  }
+
   return (
     <div className="site-shell">
       <header className="topbar">
@@ -158,7 +241,7 @@ function App() {
         </nav>
         <div className="nav-actions">
           <a className="nav-github" href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub <ArrowIcon diagonal /></a>
-          <a className="button button-small button-primary" href="#local-scan">Scan a folder <ArrowIcon /></a>
+          <a className="button button-small button-primary" href="#planner">Choose use case <ArrowIcon /></a>
         </div>
       </header>
 
@@ -167,10 +250,10 @@ function App() {
           <div className="hero-copy">
             <div className="eyebrow"><span className="pulse-dot" /> OPEN SOURCE · LOCAL FIRST · BUILT FOR ENGINEERS</div>
             <h1>Make the PQC migration <em>legible.</em></h1>
-            <p className="hero-lede">Find cryptography candidates in your code. Turn the inventory into a staged migration plan your team can review and test.</p>
+            <p className="hero-lede">Choose what you need to protect. Get a practical path to integrate an established post-quantum standard into your product, stack, or protocol.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#local-scan">Scan a folder locally <ArrowIcon /></a>
-              <a className="button button-quiet" href="#workflow">Explore the workflow <ArrowIcon /></a>
+              <a className="button button-primary" href="#planner">Choose a use case <ArrowIcon /></a>
+              <a className="button button-quiet" href="#local-scan">Inspect code locally <ArrowIcon /></a>
             </div>
             <div className="hero-proof">
               <div className="avatars" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
@@ -264,42 +347,47 @@ function App() {
         <section className="workflow-section wrap" id="workflow">
           <div className="section-heading">
             <div><span className="eyebrow">A MIGRATION WORKFLOW, NOT A MAGIC BUTTON</span><h2>One clear step at a time.</h2></div>
-            <p>Discovery, staged implementation, and evidence in one reviewable loop. The first supported setup path focuses on TLS key exchange.</p>
+            <p>Discovery, use-case selection, staged integration, and evidence in one reviewable loop. Each pathway starts with the job the cryptography needs to do.</p>
           </div>
           <div className="workflow-grid">
             <article className="workflow-card"><span className="step-number">01</span><span className="workflow-icon scan-icon">⌕</span><h3>Find candidates</h3><p>Run the CLI on your machine to locate candidate crypto references and library mentions in source and config files.</p><span className="card-note"><i /> Local scan · no upload</span></article>
-            <article className="workflow-card"><span className="step-number">02</span><span className="workflow-icon plan-icon">⌘</span><h3>Plan a safe pilot</h3><p>Generate a scoped OpenSSL TLS planning aid with staging checks, compatibility questions, and rollback reminders.</p><span className="card-note"><i /> Plan only · no changes applied</span></article>
-            <article className="workflow-card"><span className="step-number">03</span><span className="workflow-icon verify-icon">✓</span><h3>Verify the behavior</h3><p>Measure the negotiated group, compatibility, handshake size, latency, and failure handling before production review.</p><span className="card-note"><i /> Validate in your environment</span></article>
+            <article className="workflow-card"><span className="step-number">02</span><span className="workflow-icon plan-icon">⌘</span><h3>Match the cryptographic job</h3><p>Map key establishment, signatures, PKI, data encryption, or messaging to relevant standards and compatible maintained libraries.</p><span className="card-note"><i /> Standards pathway · fit checks</span></article>
+            <article className="workflow-card"><span className="step-number">03</span><span className="workflow-icon verify-icon">✓</span><h3>Integrate and verify</h3><p>Implement in the customer’s stack, then test interoperability, performance, failure behavior, monitoring, and rollback in staging.</p><span className="card-note"><i /> Customer change control</span></article>
           </div>
         </section>
 
         <section className="planner-section" id="planner">
           <div className="planner-grid wrap">
             <div className="planner-copy">
-              <span className="eyebrow"><span className="pulse-dot" /> STAGING PLAN BUILDER</span>
-              <h2>Start with the edge.<br /><em>Know the checks.</em></h2>
-              <p>Choose the supported pilot path and get a practical checklist. It won’t edit configuration or touch a live service.</p>
+              <span className="eyebrow"><span className="pulse-dot" /> USE-CASE PATHWAY BUILDER</span>
+              <h2>Pick the job.<br /><em>Plan the fit.</em></h2>
+              <p>Start with the cryptographic job your system needs. PQC Workbench maps it to established standards and integration checks for the stack you already use.</p>
+              <label className="use-case-label" htmlFor="use-case-select">What are you protecting?</label>
+              <select id="use-case-select" className="use-case-select" value={selectedUseCase} onChange={(event) => setSelectedUseCase(event.target.value)}>
+                {Object.entries(useCasePlans).map(([key, plan]) => <option key={key} value={key}>{plan.name}</option>)}
+              </select>
               <button className="button button-primary" type="button" onClick={() => setPlanOpen((open) => !open)} aria-expanded={planOpen} aria-controls="plan-steps">
-                {planOpen ? 'Hide the plan' : 'Build an OpenSSL TLS plan'} <ArrowIcon />
+                {planOpen ? 'Hide integration path' : `Build ${pathway.shortName} path`} <ArrowIcon />
               </button>
-              <span className="plan-boundary">Supported path: OpenSSL-backed TLS · plan only</span>
+              <span className="plan-boundary">Published standards and maintained implementations · guidance only</span>
             </div>
             <div className={`plan-card ${planOpen ? 'plan-card-open' : ''}`} id="plan-steps">
-              <div className="plan-card-top"><span className="terminal-dot"><i /><i /><i /></span><span>migration-plan.md</span><span className="plan-readonly">READ ONLY</span></div>
-              <div className="plan-intro"><span className="plan-kicker">STAGING CHECKLIST</span><h3>Hybrid TLS key exchange</h3><p>Evaluate a supported path with both sides of the connection.</p></div>
+              <div className="plan-card-top"><span className="terminal-dot"><i /><i /><i /></span><span>use-case-pathway.md</span><span className="plan-readonly">GUIDANCE</span></div>
+              <div className="plan-intro"><span className="plan-kicker">SELECTED USE CASE</span><h3>{pathway.name}</h3><p>{pathway.standard}</p></div>
               {planOpen ? <>
-                <ol className="plan-list">{planSteps.map(([title, detail], index) => <li key={title}><span className="plan-index">0{index + 1}</span><div><b>{title}</b><p>{detail}</p></div></li>)}</ol>
-                <div className="plan-callout"><span>!</span><p>OpenSSL 3.5 documents hybrid groups such as <code>X25519MLKEM768</code>. Your terminator, build, and peers must support the chosen path.</p></div>
-                <div className="plan-card-footer"><span>⟲ &nbsp;Rollback is part of the plan</span><a href="https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/" target="_blank" rel="noreferrer">OpenSSL docs <ArrowIcon diagonal /></a></div>
-              </> : <div className="plan-preview"><span>01</span><p>Build the plan to reveal staging steps, compatibility checks, and rollback reminders.</p></div>}
+                <ol className="plan-list">{pathway.steps.map(([title, detail], index) => <li key={title}><span className="plan-index">0{index + 1}</span><div><b>{title}</b><p>{detail}</p></div></li>)}</ol>
+                <div className="plan-callout"><span>!</span><p>{pathway.fit} Standardized algorithms are public and established; the chosen library, configuration, and deployment still need compatibility checks and qualified review.</p></div>
+                <div className="plan-download-row"><button className="outline-button" type="button" onClick={downloadPathwayBrief}><DownloadIcon /> Download integration brief</button><span>Markdown · generated in your browser</span></div>
+                <div className="plan-card-footer"><span>Review and test in your environment</span><span className="plan-references">{pathway.refs.map((reference) => <a key={reference.url} href={reference.url} target="_blank" rel="noreferrer">{reference.label} <ArrowIcon diagonal /></a>)}</span></div>
+              </> : <div className="plan-preview"><span>01</span><p>Build this pathway to see the standards, integration checks, and deployment questions for {pathway.name.toLowerCase()}.</p></div>}
             </div>
           </div>
         </section>
 
         <section className="service-section wrap" id="services">
           <div className="service-heading">
-            <div><span className="eyebrow">PRIVATE ASSESSMENT PATH</span><h2>Evidence first.<br />Migration with control.</h2></div>
-            <p>For payment APIs and financial infrastructure, start with an agreed scope, customer-controlled discovery, and a prioritized roadmap. A non-production pilot is reviewed with the customer’s engineering and security teams before any production change.</p>
+            <div><span className="eyebrow">CUSTOMER-LED INTEGRATION</span><h2>Use case first.<br />Migration with control.</h2></div>
+            <p>For payment APIs and financial infrastructure, start with the cryptographic job, choose an established standard that fits the existing stack, and integrate through an agreed non-production pilot. Review evidence with the customer’s engineering and security teams before any production change.</p>
           </div>
           <div className="service-grid">
             <article><span className="service-number">01</span><h3>Map crypto use</h3><p>Identify where key establishment, signatures, certificates, and symmetric encryption appear, and record what evidence supports each finding.</p><span className="service-deliverable">DELIVERABLE · INVENTORY + COVERAGE GAPS</span></article>
@@ -308,7 +396,7 @@ function App() {
           </div>
           <div className="service-boundary">
             <span className="service-boundary-label">CURRENT MATURITY</span>
-            <p>The public scanner is an early heuristic prototype. It is not validated for regulated production and does not certify that a system is safe. Customer work must use approved access and handling rules; never send keys, secrets, or confidential source to the public repo or demo.</p>
+            <p>The planner guides selection and integration of established post-quantum standards; it does not invent algorithms or automatically modify a system. The source scanner remains an early heuristic tool. Paid implementation needs customer-approved handling, a compatible maintained library, and qualified engineering review. Never send keys, secrets, or confidential source to the public repo or demo.</p>
             <a href={ENTERPRISE_DOC_URL} target="_blank" rel="noreferrer">Read the readiness requirements <ArrowIcon diagonal /></a>
           </div>
         </section>
@@ -316,7 +404,7 @@ function App() {
         <section className="pricing-section wrap" id="pricing">
           <div className="pricing-heading">
             <div><span className="eyebrow">DESIGN-PARTNER PRICING</span><h2>Start small.<br />Prove the boundary.</h2></div>
-            <p>Indicative service ranges in USD. Begin with a customer-controlled assessment of one product and one bounded TLS path; expand only when the evidence supports it.</p>
+            <p>Indicative service ranges in USD. Begin with one customer-selected cryptographic use case and a bounded integration scope; the exact standard and maintained implementation depend on the existing stack.</p>
           </div>
           <div className="pricing-grid">
             <article className="pricing-card">
@@ -332,17 +420,17 @@ function App() {
               <span className="pricing-kicker">FIRST PAID ENGAGEMENT</span>
               <h3>Readiness sprint</h3>
               <p className="pricing-amount">$2.5k–$4k <small>design partners</small></p>
-              <p className="pricing-description">A two-week review of one product and up to ten agreed service boundaries.</p>
-              <ul><li>Customer-run evidence collection</li><li>Coverage gaps and uncertainty called out</li><li>Prioritized roadmap plus one TLS pilot scope</li></ul>
+              <p className="pricing-description">A two-week review of one product, one cryptographic use case, and up to ten agreed service boundaries.</p>
+              <ul><li>Customer-run evidence collection</li><li>Standards and implementation fit review</li><li>Integration roadmap plus pilot scope</li></ul>
               <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">See the proposed scope <ArrowIcon diagonal /></a>
               <span className="pricing-status">PROPOSED · REQUIRES QUALIFIED REVIEWER</span>
             </article>
             <article className="pricing-card">
               <span className="pricing-kicker">STAGING ONLY</span>
-              <h3>TLS pilot</h3>
+              <h3>Integration pilot</h3>
               <p className="pricing-amount">$10k–$25k <small>per boundary</small></p>
-              <p className="pricing-description">A four-to-six-week, partner-led pilot for one non-production TLS edge.</p>
-              <ul><li>Both-peer compatibility and performance checks</li><li>Reviewed staging change and rollback evidence</li><li>Customer change control before production</li></ul>
+              <p className="pricing-description">A four-to-six-week, partner-led pilot for one non-production use case and service boundary.</p>
+              <ul><li>Supported standard and library integration</li><li>Interoperability, performance, and rollback evidence</li><li>Customer change control before production</li></ul>
               <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">Review pilot details <ArrowIcon diagonal /></a>
               <span className="pricing-status">PARTNER-LED · NOT AUTOMATIC MIGRATION</span>
             </article>
@@ -353,7 +441,7 @@ function App() {
           </div>
           <div className="pricing-boundary">
             <span className="pricing-boundary-label">WHAT IS NOT FOR SALE YET</span>
-            <p>There is no hosted scanner subscription today. The dashboard is fictional and both browser and CLI scanners are early heuristic prototypes. A private customer-hosted license comes after access controls, auditability, coverage measurement, and independent security review.</p>
+            <p>The web planner provides use-case guidance, not a turnkey integration service. There is no hosted production integration or scanner subscription today. The dashboard is fictional and browser/CLI scanning remains heuristic. Customer-hosted automation needs access controls, auditability, measured coverage, specialist review, and independent security work.</p>
             <a href={MARKET_DOC_URL} target="_blank" rel="noreferrer">Read market focus and scope <ArrowIcon diagonal /></a>
           </div>
         </section>
@@ -372,7 +460,7 @@ function App() {
           <div className="trust-list">
             <article><span className="trust-number">01</span><div><h3>Local-first by design</h3><p>The browser scanner reads selected files in a local worker and the CLI runs on your machine. There is no upload or server-side scan endpoint.</p></div><span className="trust-check">✓</span></article>
             <article><span className="trust-number">02</span><div><h3>Candidate matches, clearly labeled</h3><p>Heuristic matches need human review. A source reference alone can’t establish live behavior or risk.</p></div><span className="trust-check">✓</span></article>
-            <article><span className="trust-number">03</span><div><h3>Plans stay reviewable</h3><p>The setup aid produces a staging checklist. It doesn’t modify config, deploy, or certify a system.</p></div><span className="trust-check">✓</span></article>
+            <article><span className="trust-number">03</span><div><h3>Use established standards</h3><p>Pathways point to published standards and maintained implementations for the selected cryptographic role. They don’t invent algorithms or certify a deployment.</p></div><span className="trust-check">✓</span></article>
           </div>
         </section>
 

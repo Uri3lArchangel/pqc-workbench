@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": false,
   "type": "module",
-  "description": "Local-first cryptographic inventory and post-quantum migration planning tools.",
+  "description": "Use-case pathways for integrating established post-quantum standards into existing systems.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
