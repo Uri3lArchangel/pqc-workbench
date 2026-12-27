@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 const GITHUB_URL = 'https://github.com/Uri3lArchangel/pqc-workbench';
+const ENTERPRISE_DOC_URL = `${GITHUB_URL}/blob/main/docs/enterprise-readiness.md`;
 
 const sampleFindings = [
   { system: 'payments-api', detail: 'RSA-OAEP', purpose: 'Key wrapping', owner: 'M. Okafor', state: 'Review' },
@@ -80,6 +81,7 @@ function App() {
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#workflow">Workflow</a>
+          <a href="#services">Services</a>
           <a href="#quickstart">Quickstart</a>
           <a href="#trust">Trust</a>
         </nav>
@@ -194,6 +196,23 @@ function App() {
                 <div className="plan-card-footer"><span>⟲ &nbsp;Rollback is part of the plan</span><a href="https://docs.openssl.org/3.5/man3/SSL_CONF_cmd/" target="_blank" rel="noreferrer">OpenSSL docs <ArrowIcon diagonal /></a></div>
               </> : <div className="plan-preview"><span>01</span><p>Build the plan to reveal staging steps, compatibility checks, and rollback reminders.</p></div>}
             </div>
+          </div>
+        </section>
+
+        <section className="service-section wrap" id="services">
+          <div className="service-heading">
+            <div><span className="eyebrow">PRIVATE ASSESSMENT PATH</span><h2>Evidence first.<br />Migration with control.</h2></div>
+            <p>For banks and critical infrastructure, a responsible engagement starts with an agreed scope, a customer-controlled inventory, and a prioritized roadmap. A non-production pilot is reviewed with the customer’s engineering and security teams before any production change.</p>
+          </div>
+          <div className="service-grid">
+            <article><span className="service-number">01</span><h3>Map crypto use</h3><p>Identify where key establishment, signatures, certificates, and symmetric encryption appear, and record what evidence supports each finding.</p><span className="service-deliverable">DELIVERABLE · INVENTORY + COVERAGE GAPS</span></article>
+            <article><span className="service-number">02</span><h3>Prioritize a path</h3><p>Connect systems, owners, dependencies, compatibility needs, and data lifetimes to a staged migration roadmap.</p><span className="service-deliverable">DELIVERABLE · REVIEWABLE ROADMAP</span></article>
+            <article><span className="service-number">03</span><h3>Prove a pilot</h3><p>Test a selected non-production service for negotiated algorithms, interoperability, performance, monitoring, and rollback.</p><span className="service-deliverable">DELIVERABLE · PILOT EVIDENCE</span></article>
+          </div>
+          <div className="service-boundary">
+            <span className="service-boundary-label">CURRENT MATURITY</span>
+            <p>The public scanner is an early heuristic prototype. It is not validated for regulated production and does not certify that a system is safe. Customer work must use approved access and handling rules; never send keys, secrets, or confidential source to the public repo or demo.</p>
+            <a href={ENTERPRISE_DOC_URL} target="_blank" rel="noreferrer">Read the readiness requirements <ArrowIcon diagonal /></a>
           </div>
         </section>
 

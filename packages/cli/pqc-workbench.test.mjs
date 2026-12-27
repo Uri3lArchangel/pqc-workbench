@@ -14,6 +14,7 @@ test('reports classical candidates and PQC names without exposing source lines',
     assert.equal(report.findings.length, 2);
     assert.equal(report.findings[0].line, 1);
     assert.equal(report.findings[1].category, 'review');
+    assert.equal('root' in report, false);
     assert.ok(report.findings.every((finding) => !('snippet' in finding)));
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -35,6 +36,33 @@ test('ignores dependency folders and does not follow symbolic links', async () =
   } finally {
     await rm(root, { recursive: true, force: true });
     await rm(outside, { recursive: true, force: true });
+  }
+});
+
+test('fails closed when a configured resource budget is exceeded', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'pqc-workbench-'));
+  try {
+    await writeFile(path.join(root, 'a.js'), 'const key = "RSA-OAEP";\n');
+    await writeFile(path.join(root, 'b.js'), 'const sig = "ECDSA";\n');
+    await assert.rejects(
+      () => scanDirectory(root, { maxFindings: 1 }),
+      /finding safety limit\. No partial report was returned\./,
+    );
+    await assert.rejects(
+      () => scanDirectory(root, { maxTotalBytes: 10 }),
+      /cumulative source limit/,
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test('rejects invalid resource limits', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'pqc-workbench-'));
+  try {
+    await assert.rejects(() => scanDirectory(root, { maxFiles: 0 }), /positive safe integer/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });
 

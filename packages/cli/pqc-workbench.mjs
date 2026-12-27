@@ -8,6 +8,8 @@ const MAX_FILE_BYTES = 1024 * 1024;
 const MAX_FILES = 20_000;
 const MAX_ENTRIES = 100_000;
 const MAX_DEPTH = 32;
+const MAX_TOTAL_BYTES = 128 * 1024 * 1024;
+const MAX_FINDINGS = 50_000;
 const IGNORED_DIRS = new Set([
   '.git', '.next', '.nuxt', '.venv', 'coverage', 'dist', 'build', 'target',
   'node_modules', 'vendor', 'bin', 'obj', 'out', '.idea', '.vscode',
@@ -46,7 +48,21 @@ function isSourceFile(filePath) {
   return SOURCE_EXTENSIONS.has(path.extname(fileName));
 }
 
-export async function scanDirectory(inputPath) {
+export async function scanDirectory(inputPath, {
+  maxFileBytes = MAX_FILE_BYTES,
+  maxFiles = MAX_FILES,
+  maxEntries = MAX_ENTRIES,
+  maxDepth = MAX_DEPTH,
+  maxTotalBytes = MAX_TOTAL_BYTES,
+  maxFindings = MAX_FINDINGS,
+} = {}) {
+  const limits = { maxFileBytes, maxFiles, maxEntries, maxDepth, maxTotalBytes, maxFindings };
+  for (const [name, value] of Object.entries(limits)) {
+    if (!Number.isSafeInteger(value) || value < 1) {
+      throw new Error(`The ${name} scan limit must be a positive safe integer.`);
+    }
+  }
+
   const root = path.resolve(inputPath);
   const rootInfo = await lstat(root);
   if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink()) {
@@ -56,19 +72,20 @@ export async function scanDirectory(inputPath) {
   let filesScanned = 0;
   let filesSkipped = 0;
   let entriesVisited = 0;
+  let totalBytesScanned = 0;
 
   async function visit(directory, depth = 0) {
-    if (depth > MAX_DEPTH) throw new Error(`Scan stopped at the ${MAX_DEPTH}-directory depth safety limit.`);
+    if (depth > maxDepth) throw new Error(`Scan stopped at the ${maxDepth}-directory depth safety limit.`);
     const entries = await readdir(directory, { withFileTypes: true });
-    entries.sort((left, right) => left.name.localeCompare(right.name));
+    entries.sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
 
     for (const entry of entries) {
       entriesVisited += 1;
-      if (entriesVisited > MAX_ENTRIES) {
-        throw new Error(`Scan stopped at the ${MAX_ENTRIES.toLocaleString()} entry safety limit.`);
+      if (entriesVisited > maxEntries) {
+        throw new Error(`Scan stopped at the ${maxEntries.toLocaleString()} entry safety limit.`);
       }
-      if (filesScanned + filesSkipped >= MAX_FILES) {
-        throw new Error(`Scan stopped at the ${MAX_FILES.toLocaleString()} file safety limit.`);
+      if (filesScanned + filesSkipped >= maxFiles) {
+        throw new Error(`Scan stopped at the ${maxFiles.toLocaleString()} file safety limit.`);
       }
 
       const absolutePath = path.join(directory, entry.name);
@@ -90,9 +107,12 @@ export async function scanDirectory(inputPath) {
         filesSkipped += 1;
         continue;
       }
-      if (!fileInfo.isFile() || fileInfo.isSymbolicLink() || fileInfo.size > MAX_FILE_BYTES) {
+      if (!fileInfo.isFile() || fileInfo.isSymbolicLink() || fileInfo.size > maxFileBytes) {
         filesSkipped += 1;
         continue;
+      }
+      if (totalBytesScanned + fileInfo.size > maxTotalBytes) {
+        throw new Error(`Scan stopped before exceeding the ${maxTotalBytes.toLocaleString()} byte cumulative source limit.`);
       }
 
       let content;
@@ -102,39 +122,54 @@ export async function scanDirectory(inputPath) {
         filesSkipped += 1;
         continue;
       }
-      if (content.byteLength > MAX_FILE_BYTES || content.includes(0)) {
+      if (content.byteLength > maxFileBytes || content.includes(0)) {
         filesSkipped += 1;
         continue;
       }
+      if (totalBytesScanned + content.byteLength > maxTotalBytes) {
+        throw new Error(`Scan stopped before exceeding the ${maxTotalBytes.toLocaleString()} byte cumulative source limit.`);
+      }
       filesScanned += 1;
+      totalBytesScanned += content.byteLength;
 
       const text = content.toString('utf8');
-      const lines = text.split(/\r?\n/);
       const relativePath = path.relative(root, absolutePath).split(path.sep).join('/');
-      lines.forEach((line, index) => {
+      let lineStart = 0;
+      let lineNumber = 1;
+      while (lineStart <= text.length) {
+        let lineEnd = text.indexOf('\n', lineStart);
+        if (lineEnd < 0) lineEnd = text.length;
+        const line = text.slice(lineStart, lineEnd).replace(/\r$/, '');
         for (const rule of RULES) {
           if (rule.pattern.test(line)) {
+            if (findings.length >= maxFindings) {
+              throw new Error(`Scan stopped at the ${maxFindings.toLocaleString()} finding safety limit. No partial report was returned.`);
+            }
             findings.push({
               ruleId: rule.id,
               label: rule.label,
               category: rule.category,
               file: relativePath,
-              line: index + 1,
+              line: lineNumber,
             });
           }
           rule.pattern.lastIndex = 0;
         }
-      });
+        if (lineEnd === text.length) break;
+        lineStart = lineEnd + 1;
+        lineNumber += 1;
+      }
     }
   }
 
   await visit(root);
   return {
-    schemaVersion: '1.0',
+    schemaVersion: '1.1',
     generatedAt: new Date().toISOString(),
-    root,
     filesScanned,
     filesSkipped,
+    totalBytesScanned,
+    limits,
     findings,
     summary: {
       classicalPublicKeyCandidates: findings.filter((finding) => finding.category === 'review').length,
@@ -144,6 +179,7 @@ export async function scanDirectory(inputPath) {
     limitations: [
       'Results are heuristic candidates, not proof that a cryptographic operation is active or vulnerable.',
       'A PQC algorithm name mention does not prove correct or effective PQC deployment.',
+      'Files outside the supported extensions, hidden or ignored directories, symbolic links, binary-looking files, and oversized files are not evaluated.',
       'Review findings with a qualified engineer and validate behavior in the deployed system.',
     ],
   };
