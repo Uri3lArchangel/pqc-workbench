@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 56" role="img" aria-labelledby="title desc">
+  <title id="title">PQC Chain</title>
+  <desc id="desc">A quantum lattice of linked states inside a hexagonal network beside the PQC Chain wordmark.</desc>
+  <g transform="translate(2 2)">
+    <rect width="52" height="52" rx="15" fill="#101722" stroke="#61d9e9" stroke-opacity=".42"/>
+    <path d="M26 9 43 18.5v15L26 43 9 33.5v-15z" fill="none" stroke="#61d9e9" stroke-opacity=".72" stroke-linejoin="round" stroke-width="1.5"/>
+    <path d="M16 24.5 26 30l10-5.5M26 30v10" fill="none" stroke="#d7f6f4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+    <path d="M14 26c3.3-7.7 6.7-7.7 10 0s6.7 7.7 10 0 6.7-7.7 10 0" fill="none" stroke="#bafc6d" stroke-linecap="round" stroke-width="1.9"/>
+    <circle cx="14" cy="26" r="3.1" fill="#61d9e9"/>
+    <circle cx="44" cy="26" r="3.1" fill="#bafc6d"/>
+    <circle cx="26" cy="30" r="3.5" fill="#f3f7fb"/>
+    <circle cx="26" cy="40" r="2.8" fill="#61d9e9"/>
+  </g>
+  <text x="69" y="36" fill="#bafc6d" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="23" font-weight="800" letter-spacing="-1.1">PQC</text>
+  <text x="120" y="36" fill="#f1f5f8" font-family="Inter, ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="550" letter-spacing="-.9">Chain</text>
+</svg>
