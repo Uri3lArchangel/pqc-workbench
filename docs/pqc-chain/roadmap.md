@@ -12,13 +12,13 @@ Document the architecture and run a local ML-KEM/ML-DSA message flow in the brow
 
 Commission protocol, cryptography, consensus, privacy, and threat-model review. Decide whether a post-quantum BFT chain is feasible without classical validator signatures.
 
-**Exit evidence:** reviewed protocol spec; algorithm inventory; consensus safety argument; performance target; key lifecycle; privacy-proof assumptions; legal and operational questions logged.
+**Exit evidence:** reviewed protocol spec; algorithm inventory; consensus safety argument; justified NIST security category; benchmark workload and named comparison baselines; key lifecycle; privacy-proof assumptions; legal and operational questions logged.
 
 ## Phase 2 — public devnet prototype
 
 Implement a minimal state machine, transaction format, validator signing path, peer-channel setup, client/light-client proofs, and reproducible test harness. Use no mainnet assets or customer data.
 
-**Exit evidence:** multi-validator testnet; interoperability results; Byzantine and failure simulations; performance and bandwidth data; SBOM; public issue process.
+**Exit evidence:** multi-validator testnet; interoperability results; Byzantine and failure simulations; reproducible throughput, latency, bandwidth, verification, storage, and recovery results against the published workload; SBOM; public issue process.
 
 ## Phase 3 — private-lane research
 

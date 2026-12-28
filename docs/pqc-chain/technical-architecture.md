@@ -33,6 +33,12 @@ No consensus engine is selected. Before calling a future chain post-quantum, acc
 
 ML-DSA signature size and lack of assumed standardized aggregation make consensus benchmarking a first-class task. Preserve the selected BFT protocol's safety and liveness arguments after signature changes. A security-critical classical fallback blocks a post-quantum integrity claim.
 
+## Performance and storage gate
+
+FIPS 204 signature sizes range from 2,420 B (ML-DSA-44) to 4,627 B (ML-DSA-87); the parameter-set table and formula-backed estimates are in [performance-and-storage.md](./performance-and-storage.md). Use key-version references rather than repeating public keys in each transaction, keep a single canonical transaction/signature body, and make secondary indexes reference it. These choices can reduce duplication, but they do not eliminate the signature bytes.
+
+Benchmark bounded parallel signature verification, invalid-signature load, peer bandwidth, consensus votes, block execution, database writes, snapshots, and recovery on the target validator stack. Keep live state and archival retention policies explicit. No chain performance or storage claim is valid until reproducible multi-validator trials compare the same workload and hardware against named baselines.
+
 ## Private-lane gate
 
 Candidate flow: construct a private state transition, prove it under a reviewed transparent proof system, submit a commitment and nullifier with an encrypted payload reference, and verify the proof before updating the shared commitment root. The exact circuit, proof library, hash, data availability, and client key scheme are not selected.

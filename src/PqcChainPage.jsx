@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { clearDemoSession, createDemoSession, demoEnvelopeStats, openDemoMessage, sealDemoMessage } from './chainCrypto.js';
+import { calculateSignatureCapacity } from './chainSizing.js';
 
 const GITHUB_URL = 'https://github.com/Uri3lArchangel/pqc-workbench';
 const DOCUMENTS_URL = `${GITHUB_URL}/tree/main/docs/pqc-chain`;
@@ -21,6 +22,9 @@ function PqcChainPage() {
   const [busy, setBusy] = useState('');
   const [status, setStatus] = useState('Generate a fresh demo session to begin.');
   const [error, setError] = useState('');
+  const [transactionsPerSecond, setTransactionsPerSecond] = useState('100');
+  const [signaturesPerTransaction, setSignaturesPerTransaction] = useState('1');
+  const [activeKeys, setActiveKeys] = useState('1000000');
 
   useEffect(() => {
     document.title = 'PQC Chain research prototype — Standards before claims';
@@ -101,6 +105,7 @@ function PqcChainPage() {
         </a>
         <nav aria-label="PQC Chain navigation">
           <a href="#architecture">Architecture</a>
+          <a href="#capacity">Capacity</a>
           <a href="#demo">Local demo</a>
           <a href="#token-design">Token design</a>
         </nav>
@@ -136,6 +141,42 @@ function PqcChainPage() {
           <div><span>PRIVATE EXECUTION</span><strong>STARK candidate</strong><small>Not selected or implemented</small></div>
         </section>
 
+        <section className="chain-capacity-section" id="capacity">
+          <div className="chain-section-heading">
+            <div><div className="chain-eyebrow">CAPACITY ESTIMATOR · EXACT SIGNATURE BYTES</div><h2>Count the bytes before setting a TPS target.</h2></div>
+            <p>ML-DSA signature size is fixed by its NIST parameter set. This scenario estimates signature-history growth and key registry bytes; it does not predict throughput or total node storage.</p>
+          </div>
+          <div className="chain-capacity-card">
+            <div className="chain-capacity-controls">
+              <label>Transactions per second<input aria-label="Transactions per second" type="number" min="0" max="1000000" step="any" value={transactionsPerSecond} onChange={(event) => setTransactionsPerSecond(event.target.value)} /></label>
+              <label>Signatures per transaction<input aria-label="Signatures per transaction" type="number" min="1" max="64" step="1" value={signaturesPerTransaction} onChange={(event) => setSignaturesPerTransaction(event.target.value)} /></label>
+              <label>Registered signing keys<input aria-label="Registered signing keys" type="number" min="0" max="1000000000" step="1" value={activeKeys} onChange={(event) => setActiveKeys(event.target.value)} /></label>
+            </div>
+            {(() => {
+              const tps = Number(transactionsPerSecond);
+              const signatureCount = Number(signaturesPerTransaction);
+              const keyCount = Number(activeKeys);
+              const valid = Number.isFinite(tps) && tps >= 0 && tps <= 1_000_000
+                && Number.isInteger(signatureCount) && signatureCount >= 1 && signatureCount <= 64
+                && Number.isInteger(keyCount) && keyCount >= 0 && keyCount <= 1_000_000_000;
+              const rows = valid ? calculateSignatureCapacity({ transactionsPerSecond: tps, signaturesPerTransaction: signatureCount, activeKeys: keyCount }) : [];
+              const format = (value) => new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(value);
+              return valid ? (
+                <div className="chain-capacity-table-wrap">
+                  <table className="chain-capacity-table">
+                    <thead><tr><th scope="col">Parameter set</th><th scope="col">NIST cat.</th><th scope="col">Public key</th><th scope="col">Signature</th><th scope="col">Raw signatures / day</th><th scope="col">One-peer bandwidth</th><th scope="col">Key registry</th></tr></thead>
+                    <tbody>{rows.map((row) => <tr key={row.id}><th scope="row">{row.id}</th><td>{row.category}</td><td>{format(row.publicKeyBytes)} B</td><td>{format(row.signatureBytes)} B</td><td>{format(row.signatureDecimalGbPerDay)} GB</td><td>{format(row.oneHopMegabitsPerSecond)} Mbps</td><td>{format(row.registeredPublicKeyDecimalGb)} GB</td></tr>)}</tbody>
+                  </table>
+                </div>
+              ) : <p className="chain-capacity-error" role="alert">Enter TPS from 0 to 1,000,000, 1–64 signatures per transaction, and 0–1,000,000,000 registered keys.</p>;
+            })()}
+            <div className="chain-capacity-notes">
+              <p><strong>How to read this:</strong> values use decimal GB. “Raw signatures / day” assumes every transaction is retained with the selected number of fixed-size signatures. “One-peer bandwidth” assumes one copy is sent to one peer; validator fan-out and protocol overhead add more.</p>
+              <p><strong>Not included:</strong> payloads, headers, indexes, state, block framing, consensus votes, snapshots, database overhead, replication, compression, pruning, or archival redundancy. A smaller signature set also does not prove higher TPS; verify the security target and benchmark the full protocol.</p>
+            </div>
+          </div>
+        </section>
+
         <section className="chain-section" id="architecture">
           <div className="chain-section-heading">
             <div><div className="chain-eyebrow">01 · PROTOCOL DIRECTION</div><h2>One chain. Two visibility policies.</h2></div>
@@ -160,7 +201,7 @@ function PqcChainPage() {
 
         <section className="chain-demo-section" id="demo">
           <div className="chain-section-heading">
-            <div><div className="chain-eyebrow">02 · INTERACTIVE LOCAL DEMO</div><h2>Set up a PQC message channel.</h2></div>
+            <div><div className="chain-eyebrow">03 · INTERACTIVE LOCAL DEMO</div><h2>Set up a PQC message channel.</h2></div>
             <p>This simulates the cryptographic handshake locally: ML-KEM establishes a shared secret, HKDF derives an AES key, and ML-DSA authenticates the encrypted envelope.</p>
           </div>
           <div className="chain-demo-card">
@@ -194,7 +235,7 @@ function PqcChainPage() {
 
         <section className="chain-token-section" id="token-design">
           <div className="chain-section-heading">
-            <div><div className="chain-eyebrow">03 · ECONOMICS AND GOVERNANCE</div><h2>Build the network before selling a token.</h2></div>
+            <div><div className="chain-eyebrow">04 · ECONOMICS AND GOVERNANCE</div><h2>Build the network before selling a token.</h2></div>
             <p>The proposed PQC and PQC-void names are working labels. No ticker, allocation, supply, price, TGE, or token-sale terms are set.</p>
           </div>
           <div className="chain-token-grid">
@@ -206,14 +247,14 @@ function PqcChainPage() {
 
         <section className="chain-proof-section">
           <div className="chain-section-heading">
-            <div><div className="chain-eyebrow">04 · HONEST READINESS</div><h2>What exists. What still has to be proven.</h2></div>
+            <div><div className="chain-eyebrow">05 · HONEST READINESS</div><h2>What exists. What still has to be proven.</h2></div>
             <p>The Workbench is a separate open-source migration-planning project and a reference for the founder’s focus. It does not prove that this proposed chain is secure or production-ready.</p>
           </div>
           <div className="chain-proof-grid">
             <article className="chain-proof-card chain-proof-now"><span>EXISTS TODAY</span><ul><li>A browser-local ML-KEM and ML-DSA message demo</li><li>A published-standard integration and migration workbench</li><li>Draft architecture, threat model, and economic guardrails</li></ul></article>
             <article className="chain-proof-card chain-proof-next"><span>NOT YET PROVEN</span><ul><li>No consensus implementation or validator testnet</li><li>No production private lane or selected ZK system</li><li>No independent security audit or FIPS 140 validation</li><li>No users, chain revenue, token, or grant award claimed</li></ul></article>
           </div>
-          <div className="chain-doc-links"><a href={`${DOCUMENTS_URL}/investor-brief.md`} target="_blank" rel="noreferrer">Investor brief <Arrow /></a><a href={`${DOCUMENTS_URL}/investor-deck.md`} target="_blank" rel="noreferrer">Investor deck draft <Arrow /></a><a href={`${DOCUMENTS_URL}/technical-architecture.md`} target="_blank" rel="noreferrer">Technical architecture <Arrow /></a><a href={`${DOCUMENTS_URL}/threat-model.md`} target="_blank" rel="noreferrer">Threat model <Arrow /></a><a href={`${DOCUMENTS_URL}/token-design.md`} target="_blank" rel="noreferrer">Token design <Arrow /></a></div>
+          <div className="chain-doc-links"><a href={`${DOCUMENTS_URL}/investor-brief.md`} target="_blank" rel="noreferrer">Investor brief <Arrow /></a><a href={`${DOCUMENTS_URL}/investor-deck.md`} target="_blank" rel="noreferrer">Investor deck draft <Arrow /></a><a href={`${DOCUMENTS_URL}/technical-architecture.md`} target="_blank" rel="noreferrer">Technical architecture <Arrow /></a><a href={`${DOCUMENTS_URL}/performance-and-storage.md`} target="_blank" rel="noreferrer">Performance and storage plan <Arrow /></a><a href={`${DOCUMENTS_URL}/threat-model.md`} target="_blank" rel="noreferrer">Threat model <Arrow /></a><a href={`${DOCUMENTS_URL}/token-design.md`} target="_blank" rel="noreferrer">Token design <Arrow /></a></div>
         </section>
       </main>
 

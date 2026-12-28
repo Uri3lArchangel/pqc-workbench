@@ -8,6 +8,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
+    "benchmark:pqc": "node scripts/benchmark-pqc-signatures.mjs",
     "scan": "node packages/cli/pqc-workbench.mjs scan .",
     "plan": "node packages/cli/pqc-workbench.mjs plan --target openssl-tls",
     "test": "node --test packages/cli/*.test.mjs src/*.test.mjs"
