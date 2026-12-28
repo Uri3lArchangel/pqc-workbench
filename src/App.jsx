@@ -240,6 +240,7 @@ function App() {
           <a href="#trust">Trust</a>
         </nav>
         <div className="nav-actions">
+          <a className="nav-github" href="/pqc-chain">PQC Chain</a>
           <a className="nav-github" href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub <ArrowIcon diagonal /></a>
           <a className="button button-small button-primary" href="#planner">Choose use case <ArrowIcon /></a>
         </div>

@@ -2,12 +2,15 @@
 
 PQC Workbench helps engineering teams choose an established post-quantum cryptographic path for a concrete use case, then plan and validate the integration in their own stack.
 
-**Current scope:** an early heuristic source/configuration scanner plus use-case planning guidance for TLS key establishment, signing, certificates, data encryption, and messaging. The interactive planner maps each case to established standards and relevant integration checks; it does not implement or deploy cryptography. The dashboard uses clearly labeled fictional sample data. Browser scans run in a web worker and have no source upload endpoint; this project has not been validated for regulated production environments.
+**Current scope:** an early heuristic source/configuration scanner plus use-case planning guidance for TLS key establishment, signing, certificates, data encryption, and messaging. The interactive planner maps each case to established standards and relevant integration checks; it does not implement or deploy cryptography. A separate research page includes a browser-local message demo using standardized algorithms, with its own limits described below. The dashboard uses clearly labeled fictional sample data. Browser scans run in a web worker and have no source upload endpoint; this project has not been validated for regulated production environments.
 
 ## Web demo status
 
 The web app is available at [pqc-workbench.vercel.app](https://pqc-workbench.vercel.app/). Its dashboard is a fictional sample. Users can choose a use case to see a standards-based integration pathway and validation checklist. This is guidance only: it does not install libraries, edit configuration, or deploy algorithms. Users can also choose a folder for a bounded browser-local heuristic scan; selected files are read in a web worker, and the report is downloaded locally. The page has no account, analytics, upload endpoint, or server-side scan API. The public Vercel page is for evaluation only: do not use it with regulated source code. A customer-hosted, independently reviewed package is not available yet. To run the app locally, use `npm run dev`.
 
+## PQC Chain research page
+
+The separate /pqc-chain research page presents a proposed public settlement lane and a later, unselected privacy research track. It includes a local ML-KEM-768, HKDF-SHA-256, AES-256-GCM, and ML-DSA-65 message-envelope demo. The demo does not connect to a network or establish a real-world identity. There is no chain, consensus implementation, validator testnet, private lane, token, FIPS 140 validation, or independent integration audit. Do not use the demo with real secrets or production data.
 ## Run locally
 
 Requirements: Node.js 20 or newer.

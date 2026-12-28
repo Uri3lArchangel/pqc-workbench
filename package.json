@@ -10,9 +10,10 @@
     "preview": "vite preview --host 127.0.0.1",
     "scan": "node packages/cli/pqc-workbench.mjs scan .",
     "plan": "node packages/cli/pqc-workbench.mjs plan --target openssl-tls",
-    "test": "node --test packages/cli/*.test.mjs"
+    "test": "node --test packages/cli/*.test.mjs src/*.test.mjs"
   },
   "dependencies": {
+    "@noble/post-quantum": "0.8.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
