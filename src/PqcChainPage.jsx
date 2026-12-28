@@ -11,7 +11,7 @@ function Arrow() {
 }
 
 function ChainMark() {
-  return <span className="chain-mark" aria-hidden="true"><i /><i /><i /><i /></span>;
+  return <img className="chain-mark" src="/brand/pqc-chain-icon.svg" alt="" />;
 }
 
 function PqcChainPage() {
@@ -101,7 +101,7 @@ function PqcChainPage() {
       <header className="chain-topbar">
         <a className="chain-brand" href="/" aria-label="Return to PQC Workbench">
           <ChainMark />
-          <span><strong>PQC</strong> Chain <small>RESEARCH PROTOTYPE</small></span>
+          <span><img className="chain-wordmark" src="/brand/pqc-chain-logo.svg" alt="PQC Chain" /><small>RESEARCH PROTOTYPE</small></span>
         </a>
         <nav aria-label="PQC Chain navigation">
           <a href="#architecture">Architecture</a>
@@ -273,7 +273,7 @@ function PqcChainPage() {
         </section>
       </main>
 
-      <footer className="chain-footer"><a href="/" className="chain-footer-brand"><ChainMark /> PQC Chain · research proposal</a><span>Public standards. Open questions. No investment offer.</span><a href={GITHUB_URL} target="_blank" rel="noreferrer">View Workbench source <Arrow /></a></footer>
+      <footer className="chain-footer"><a href="/" className="chain-footer-brand" aria-label="PQC Chain research proposal"><ChainMark /><span>PQC Chain · research proposal</span></a><span>Public standards. Open questions. No investment offer.</span><a href={GITHUB_URL} target="_blank" rel="noreferrer">View Workbench source <Arrow /></a></footer>
     </div>
   );
 }

@@ -15,7 +15,7 @@ function ArrowIcon({ diagonal = false }) {
 }
 
 function BrandMark() {
-  return <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>;
+  return <img className="brand-mark" src="/brand/pqc-workbench-icon.svg" alt="" />;
 }
 
 function DownloadIcon() {
@@ -229,8 +229,7 @@ function App() {
     <div className="site-shell">
       <header className="topbar">
         <a className="brand" href="#top" aria-label="PQC Workbench home">
-          <BrandMark />
-          <span>PQC <b>Workbench</b></span>
+          <img className="brand-wordmark" src="/brand/pqc-workbench-logo.svg" alt="PQC Workbench" />
         </a>
         <nav className="nav-links" aria-label="Main navigation">
           <a href="#workflow">Workflow</a>
@@ -470,7 +469,7 @@ function App() {
         </section>
       </main>
 
-      <footer className="footer wrap"><a className="brand" href="#top"><BrandMark /><span>PQC <b>Workbench</b></span></a><span>Open-source tools for a careful migration.</span><div><a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a><a href="#trust">Security boundaries</a><a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography" target="_blank" rel="noreferrer">NIST guidance</a></div><small>© 2026 PQC Workbench · Sample data is fictional</small></footer>
+      <footer className="footer wrap"><a className="brand" href="#top" aria-label="PQC Workbench home"><img className="footer-wordmark" src="/brand/pqc-workbench-logo.svg" alt="PQC Workbench" /></a><span>Open-source tools for a careful migration.</span><div><a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a><a href="#trust">Security boundaries</a><a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography" target="_blank" rel="noreferrer">NIST guidance</a></div><small>© 2026 PQC Workbench · Sample data is fictional</small></footer>
     </div>
   );
 }
