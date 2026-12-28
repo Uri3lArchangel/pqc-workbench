@@ -4,21 +4,21 @@ Milestones are evidence gates, not promised launch dates.
 
 ## Phase 0 — proposal and local demo
 
-Document the architecture and run a local ML-KEM/ML-DSA message flow in the browser.
+Document the architecture, specify the proposed PQC Continuity Engine (QCE), and run a local ML-KEM/ML-DSA message flow in the browser.
 
-**Exit evidence:** repeatable KEM encapsulate/decapsulate; authenticated AES-GCM round-trip; signature verification; tamper rejection; clear data-handling boundary; draft threat model. The demo does not prove chain security.
+**Exit evidence:** repeatable KEM encapsulate/decapsulate; authenticated AES-GCM round-trip; signature verification; tamper rejection; clear data-handling boundary; draft threat model; written account/service key-transition state machine and explicit downgrade behavior. QCE is a design proposal only. The demo does not prove chain security.
 
 ## Phase 1 — independent design review
 
 Commission protocol, cryptography, consensus, privacy, and threat-model review. Decide whether a post-quantum BFT chain is feasible without classical validator signatures.
 
-**Exit evidence:** reviewed protocol spec; algorithm inventory; consensus safety argument; justified NIST security category; benchmark workload and named comparison baselines; key lifecycle; privacy-proof assumptions; legal and operational questions logged.
+**Exit evidence:** reviewed protocol spec; algorithm inventory; consensus safety argument; justified NIST security category; benchmark workload and named comparison baselines; key lifecycle; QCE transition and failure model reviewed for replay, downgrade, recovery, and finality edge cases; privacy-proof assumptions; legal and operational questions logged.
 
 ## Phase 2 — public devnet prototype
 
 Implement a minimal state machine, transaction format, validator signing path, peer-channel setup, client/light-client proofs, and reproducible test harness. Use no mainnet assets or customer data.
 
-**Exit evidence:** multi-validator testnet; interoperability results; Byzantine and failure simulations; reproducible throughput, latency, bandwidth, verification, storage, and recovery results against the published workload; SBOM; public issue process.
+**Exit evidence:** multi-validator testnet; interoperability results; Byzantine and failure simulations; reproducible throughput, latency, bandwidth, verification, storage, and recovery results against the published workload; account/service key-rotation tests on a non-production network; SBOM; public issue process. Validator-key migration remains blocked until the BFT safety argument explicitly covers it.
 
 ## Phase 3 — private-lane research
 

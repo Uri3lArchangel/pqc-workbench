@@ -36,6 +36,12 @@ Peer and client channels should use TLS 1.3 from maintained implementations. Whe
 
 A KEM establishes a shared secret. It does not authenticate the sender and does not encrypt arbitrary data directly. Authentication, KDF context, AEAD, nonce handling, downgrade behavior, and key lifecycle must be part of the selected protocol.
 
+### Key continuity engine
+
+The proposed PQC Continuity Engine coordinates versioned account and service keys across a planned algorithm transition. It stages a replacement key, binds current-key authorization and new-key possession to a domain-separated transition, schedules activation at a finalized boundary, and retains a receipt linking the old and new generations. After cutover, a retired key cannot sign new actions; old records remain verifiable under the policy active at signing time. Normal transactions use one active key, so the two-key authorization is limited to the rotation event.
+
+This is a design proposal, not implemented code. Validator key rotation is gated on the selected BFT protocol and its safety/liveness review. The engine uses maintained implementations and standards; it is not a custom signature scheme or a guarantee of zero downtime. See [PQC Continuity Engine](./continuity-engine.md) for proposed states, security invariants, failure boundaries, and release gates.
+
 ### Private-lane candidate
 
 A future private lane could commit to balances or state updates and publish nullifiers plus zero-knowledge proofs. Private payloads would be encrypted for authorized parties and carried off-chain or through an explicitly designed data-availability layer. The chain would verify a proof and update a commitment root.

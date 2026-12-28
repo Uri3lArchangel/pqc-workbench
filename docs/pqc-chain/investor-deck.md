@@ -62,13 +62,15 @@ PQC Workbench is a separate open-source migration planner and heuristic scanner.
 
 ## 6 — The research plan has decision gates
 
-1. Independent cryptography and consensus review; publish protocol boundaries and target security claims.
-2. Benchmark ML-DSA consensus traffic, validator signing, client proofs, and operational recovery.
+1. Independent cryptography and consensus review; publish protocol boundaries and target security claims, including the proposed account/service key-transition state machine.
+2. Review QCE replay, downgrade, recovery, and finality behavior; benchmark ML-DSA consensus traffic, validator signing, client proofs, and operational recovery.
 3. Build a public, non-production multi-validator devnet only if the review supports feasibility.
 4. Study a transparent proof candidate and metadata leakage separately.
 5. Decide whether mainnet and any token are justified after evidence and legal review.
 
 Each phase can stop if safety or performance does not hold.
+
+**QCE remains a design proposal, not implemented chain functionality.** Its product hypothesis is a reusable migration control plane with dependency inventory, policy checks, staged transitions, and reviewable evidence. Validator-key rotation is out of scope until its BFT safety properties are independently established. No zero-downtime or production-readiness claim is made.
 
 ---
 

@@ -8,6 +8,8 @@ Clients and wallets use proposed ML-DSA transaction signatures and TLS 1.3 with 
 
 The current demo covers only a local message envelope. It does not model consensus, transaction execution, validators, networking, or private proofs.
 
+The proposed PQC Continuity Engine is a separate key lifecycle control plane for account and service signing: inventory and readiness planning, versioned public-key profiles, two-key-authorized transitions, finalized activation, and historical receipts. See [continuity-engine.md](./continuity-engine.md). It is not implemented. Validator key migration remains a BFT-specific design gate.
+
 ## Algorithm roles
 
 | Component | Candidate | Boundary |

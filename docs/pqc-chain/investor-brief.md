@@ -4,7 +4,7 @@
 
 ## The idea
 
-Explore a settlement network whose security model explicitly covers post-quantum transaction signatures, validator consensus, peer communication, light clients, and upgrades. A transparent public lane is the proposed starting point. A private lane using commitments and zero-knowledge proofs is a later research track, not a working feature.
+Explore a settlement network whose security model explicitly covers post-quantum transaction signatures, validator consensus, peer communication, light clients, and upgrades. A transparent public lane is the proposed starting point. A private lane using commitments and zero-knowledge proofs is a later research track, not a working feature. The proposed PQC Continuity Engine would stage account/service key changes, tie activation to finality, reject downgrade after cutover, and preserve a verifiable key lineage.
 
 A chain is not post-quantum because one algorithm name appears in a whitepaper. The whole chain of trust has to be inventoried, implemented, measured, and reviewed.
 
@@ -12,7 +12,8 @@ A chain is not post-quantum because one algorithm name appears in a whitepaper. 
 
 - Browser-local demo using ML-KEM-768, HKDF-SHA-256, AES-256-GCM, and ML-DSA-65.
 - PQC Workbench, a separate open-source project for use-case planning and heuristic crypto inventory.
-- Draft whitepaper, architecture, token-design recommendation, and initial threat model.
+- Draft whitepaper, architecture, token-design recommendation, initial threat model, and a written QCE design proposal.
+- QCE is a product and protocol hypothesis. There is no implemented key-transition engine or chain migration path.
 
 ## What does not exist
 
@@ -24,7 +25,7 @@ Banks, payment platforms, wallets, and infrastructure operators need migration p
 
 ## Funding direction
 
-The first step is a non-dilutive research grant or carefully scoped technical pre-seed to fund independent cryptography and consensus architecture review, a protocol specification, benchmark harness, and small public devnet prototype. Exact budget and round terms are not set until specialist scope and costs are verified. There is no token sale or promise of returns.
+The first step is a non-dilutive research grant or carefully scoped technical pre-seed to fund independent cryptography and consensus architecture review, a protocol specification, benchmark harness, and small public devnet prototype. The continuity-engine design is an additional hypothesis to validate with wallet, custody, and payment operators. Exact budget and round terms are not set until specialist scope and costs are verified. There is no token sale or promise of returns.
 
 Potential near-term revenue is separate from token economics: paid PQC migration reviews and staging pilots through Workbench may support the founder while chain research proceeds. No customer revenue is claimed.
 
@@ -34,6 +35,7 @@ Babatunde Omole-Ohonsi is building PQC Workbench as a practical migration-planni
 
 - Workbench demo: https://pqc-workbench.vercel.app/
 - Workbench source: https://github.com/Uri3lArchangel/pqc-workbench
+- [Proposed PQC Continuity Engine](continuity-engine.md)
 - Draft protocol docs: docs/pqc-chain/
 
 ## Open risks and conversation sought

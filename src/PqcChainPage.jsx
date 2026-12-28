@@ -105,6 +105,7 @@ function PqcChainPage() {
         </a>
         <nav aria-label="PQC Chain navigation">
           <a href="#architecture">Architecture</a>
+          <a href="#continuity">Engine</a>
           <a href="#capacity">Capacity</a>
           <a href="#demo">Local demo</a>
           <a href="#token-design">Token design</a>
@@ -199,9 +200,23 @@ function PqcChainPage() {
           <div className="chain-design-note"><strong>Design decision:</strong> use existing standards and maintained implementations. No custom cipher, signature scheme, or anonymity primitive is proposed.</div>
         </section>
 
+        <section className="chain-continuity-section" id="continuity">
+          <div className="chain-section-heading">
+            <div><div className="chain-eyebrow">02 · PROPOSED ENGINE</div><h2>Move keys without losing identity continuity.</h2></div>
+            <p>The PQC Continuity Engine would stage, schedule, and record key migrations for accounts and services. Its edge is migration safety and audit evidence around vetted algorithms, not a new cryptographic primitive.</p>
+          </div>
+          <div className="chain-continuity-grid">
+            <article><span>01 · PLAN</span><h3>Check the path first</h3><p>Map dependent clients and providers, test support for the target signature suite, and surface rollout blockers before any key changes.</p></article>
+            <article><span>02 · PREPARE</span><h3>Bind the key handoff</h3><p>The current key authorizes a versioned transition. The replacement key proves possession over the same chain, identity, role, and activation policy.</p></article>
+            <article><span>03 · ACTIVATE</span><h3>Cut over at finality</h3><p>Activate at a finalized boundary. After cutover, new actions require the new key; there is no automatic fallback to a retired key.</p></article>
+            <article><span>04 · PROVE</span><h3>Keep an audit trail</h3><p>Record key lineage, policy version, activation height, and test evidence so operators can reconstruct what changed and when.</p></article>
+          </div>
+          <div className="chain-continuity-boundary"><strong>Scope boundary:</strong> only account and service signing are proposed as a first target. Validator-key rotation stays gated on a selected BFT protocol and an independent safety review. This engine is a design proposal; no migration code or transition tests exist yet.</div>
+        </section>
+
         <section className="chain-demo-section" id="demo">
           <div className="chain-section-heading">
-            <div><div className="chain-eyebrow">03 · INTERACTIVE LOCAL DEMO</div><h2>Set up a PQC message channel.</h2></div>
+            <div><div className="chain-eyebrow">04 · INTERACTIVE LOCAL DEMO</div><h2>Set up a PQC message channel.</h2></div>
             <p>This simulates the cryptographic handshake locally: ML-KEM establishes a shared secret, HKDF derives an AES key, and ML-DSA authenticates the encrypted envelope.</p>
           </div>
           <div className="chain-demo-card">
@@ -235,7 +250,7 @@ function PqcChainPage() {
 
         <section className="chain-token-section" id="token-design">
           <div className="chain-section-heading">
-            <div><div className="chain-eyebrow">04 · ECONOMICS AND GOVERNANCE</div><h2>Build the network before selling a token.</h2></div>
+            <div><div className="chain-eyebrow">05 · ECONOMICS AND GOVERNANCE</div><h2>Build the network before selling a token.</h2></div>
             <p>The proposed PQC and PQC-void names are working labels. No ticker, allocation, supply, price, TGE, or token-sale terms are set.</p>
           </div>
           <div className="chain-token-grid">
@@ -247,14 +262,14 @@ function PqcChainPage() {
 
         <section className="chain-proof-section">
           <div className="chain-section-heading">
-            <div><div className="chain-eyebrow">05 · HONEST READINESS</div><h2>What exists. What still has to be proven.</h2></div>
+            <div><div className="chain-eyebrow">06 · HONEST READINESS</div><h2>What exists. What still has to be proven.</h2></div>
             <p>The Workbench is a separate open-source migration-planning project and a reference for the founder’s focus. It does not prove that this proposed chain is secure or production-ready.</p>
           </div>
           <div className="chain-proof-grid">
-            <article className="chain-proof-card chain-proof-now"><span>EXISTS TODAY</span><ul><li>A browser-local ML-KEM and ML-DSA message demo</li><li>A published-standard integration and migration workbench</li><li>Draft architecture, threat model, and economic guardrails</li></ul></article>
-            <article className="chain-proof-card chain-proof-next"><span>NOT YET PROVEN</span><ul><li>No consensus implementation or validator testnet</li><li>No production private lane or selected ZK system</li><li>No independent security audit or FIPS 140 validation</li><li>No users, chain revenue, token, or grant award claimed</li></ul></article>
+            <article className="chain-proof-card chain-proof-now"><span>EXISTS TODAY</span><ul><li>A browser-local ML-KEM and ML-DSA message demo</li><li>A published-standard integration and migration workbench</li><li>Draft continuity-engine, architecture, threat, and performance plans</li></ul></article>
+            <article className="chain-proof-card chain-proof-next"><span>NOT YET PROVEN</span><ul><li>No implemented key-transition engine, consensus, or validator testnet</li><li>No production private lane or selected ZK system</li><li>No independent security audit or FIPS 140 validation</li><li>No users, chain revenue, token, or grant award claimed</li></ul></article>
           </div>
-          <div className="chain-doc-links"><a href={`${DOCUMENTS_URL}/investor-brief.md`} target="_blank" rel="noreferrer">Investor brief <Arrow /></a><a href={`${DOCUMENTS_URL}/investor-deck.md`} target="_blank" rel="noreferrer">Investor deck draft <Arrow /></a><a href={`${DOCUMENTS_URL}/technical-architecture.md`} target="_blank" rel="noreferrer">Technical architecture <Arrow /></a><a href={`${DOCUMENTS_URL}/performance-and-storage.md`} target="_blank" rel="noreferrer">Performance and storage plan <Arrow /></a><a href={`${DOCUMENTS_URL}/threat-model.md`} target="_blank" rel="noreferrer">Threat model <Arrow /></a><a href={`${DOCUMENTS_URL}/token-design.md`} target="_blank" rel="noreferrer">Token design <Arrow /></a></div>
+          <div className="chain-doc-links"><a href={`${DOCUMENTS_URL}/investor-brief.md`} target="_blank" rel="noreferrer">Investor brief <Arrow /></a><a href={`${DOCUMENTS_URL}/investor-deck.md`} target="_blank" rel="noreferrer">Investor deck draft <Arrow /></a><a href={`${DOCUMENTS_URL}/continuity-engine.md`} target="_blank" rel="noreferrer">Continuity engine design <Arrow /></a><a href={`${DOCUMENTS_URL}/technical-architecture.md`} target="_blank" rel="noreferrer">Technical architecture <Arrow /></a><a href={`${DOCUMENTS_URL}/performance-and-storage.md`} target="_blank" rel="noreferrer">Performance and storage plan <Arrow /></a><a href={`${DOCUMENTS_URL}/threat-model.md`} target="_blank" rel="noreferrer">Threat model <Arrow /></a><a href={`${DOCUMENTS_URL}/token-design.md`} target="_blank" rel="noreferrer">Token design <Arrow /></a></div>
         </section>
       </main>
 
