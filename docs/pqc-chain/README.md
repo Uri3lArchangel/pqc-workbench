@@ -7,7 +7,8 @@ This is a standalone direction from PQC Workbench. The Workbench is evidence of 
 ## Documents
 
 - [Investor brief](investor-brief.md)
-- [Investor deck draft](investor-deck.md)
+- [Investor deck (PowerPoint)](PQC-Chain-Investor-Deck.pptx)
+- [Investor deck outline](investor-deck.md)
 - [Draft whitepaper](whitepaper.md)
 - [Technical architecture](technical-architecture.md)
 - [Threat model](threat-model.md)
