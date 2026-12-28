@@ -101,5 +101,5 @@ If a future network needs an asset, evaluate one native fee and validator asset 
 
 The present ask is for technical scrutiny and milestone-based research funding, not a token purchase.
 
-**Founder:** Babatunde Omole-Ohonsi · TN-AGE (unincorporated solo project)
+**Founder:** Babatunde Omole-Ohonsi (unincorporated solo research project)
 **Contact:** GitHub profile and project repository linked above.
