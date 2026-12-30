@@ -37,7 +37,7 @@ There is no live network, consensus implementation, validator operation, bridge,
 | Selective disclosure becomes a backdoor | Avoid universal secret view keys; design user-scoped disclosure with review. |
 | Key loss or compromise | Define custody, rotation, recovery, validator exit, and incident response. |
 | Supply-chain compromise | Pin dependencies, generate SBOMs, review signatures and build provenance, reproduce releases. |
-| Token governance capture | Do not issue a second governance coin at launch; review distribution and emergency controls. |
+| Token governance capture | Keep PQC governance scoped to shared-chain matters and PQC-VOID governance scoped to the shielded domain; model concentration, distribution, timelocks, and emergency controls. |
 
 ## Release gates
 

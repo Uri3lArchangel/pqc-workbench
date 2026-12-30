@@ -1,22 +1,36 @@
-# PQC Chain research proposal
+# PQC Chain
 
-**Status:** working title and research-stage proposal. There is no live chain, testnet, token, user base, revenue, grant award, or independent security audit.
+**Stage:** research and prototype planning. **Near-term milestone:** a locally run ten-validator testnet, targeted for mid-January 2027 subject to funding and specialist availability.
 
-This is a standalone direction from PQC Workbench. The Workbench is evidence of migration-planning work, not proof that this proposed chain is secure.
+PQC Chain is a planned smart-contract network for developers and early movers. Its first public product path is transparent transfers and EVM-style contract deployment and execution, with cryptographic agility designed into accounts, validators, channels, and protocol upgrades. A separate shielded domain and PQC-VOID asset are planned as a later phase.
 
-## Documents
+The public plan is deliberately staged: local testnet, public devnet, then mainnet after measured operation and independent review. The chain itself is not implemented yet. Current related work includes a browser-local post-quantum message demo and the separate open-source PQC Workbench; neither is a running blockchain.
 
-- [Investor brief](investor-brief.md)
-- [Investor deck outline](investor-deck.md) — current narrative, including the proposed QCE.
-- [Investor deck PowerPoint export](PQC-Chain-Investor-Deck.pptx) — earlier export; it does not yet include the QCE section.
-- [PQC Continuity Engine design](continuity-engine.md)
-- [Draft whitepaper](whitepaper.md)
-- [Technical architecture](technical-architecture.md)
-- [Threat model](threat-model.md)
-- [Token design](token-design.md)
-- [Roadmap](roadmap.md)
-- [Funding route check](funding-status.md)
+## Project documents
 
-Use “research proposal” or “prototype” until the relevant implementation exists and has been reviewed. Do not claim first, quantum-proof, anonymous, audited, certified, production-ready, or guaranteed returns. NIST standardization applies to algorithms, not automatically to a library or deployment.
+- [Investor brief](investor-brief.md) — product, adoption thesis, current evidence, and funding target.
+- [Investor deck outline](investor-deck.md) — the presentation narrative and proposed use of funds.
+- [Investor deck PowerPoint](PQC-Chain-Investor-Deck.pptx) — 12-slide editable investor presentation.
+- [Funding proposal](funding-proposal.md) — milestone-based 12-month budget and partner request.
+- [Whitepaper draft](whitepaper.md) — architecture, cryptographic roles, and staged product plan.
+- [Technical architecture](technical-architecture.md) — EVM, transaction, consensus, randomness, storage, and privacy design areas.
+- [System overview](system-overview.md) — crypto roles, EVM/SVM choice, PQ integration, and capacity implications.
+- [Blockchain foundation](chain-foundation.md) — core blockchain components and a staged build sequence.
+- [Native runtime features](runtime-gaps.md) — proposed protocol-level support for account authorization, fees, sessions, atomic calls, and deterministic storage limits.
+- [Consensus and validator safety](consensus-design.md) — ten-validator quorum, selection, updates, key lifecycle, partitions, recovery, and funded expert work.
+- [Validator selection and onboarding](validator-selection.md) — proposed ten-operator testnet vetting and launch process.
+- [Roadmap](roadmap.md) — local testnet, public devnet, mainnet, and shielded-domain milestones.
+- [Token and governance design](token-design.md) — proposed PQC and PQC-VOID roles and launch sequence.
+- [Tokenomics model](tokenomics-draft.md) — provisional supply, service fees, validator and DAL incentives, vesting, and open parameters.
+- [DAL incentives](dal-incentives.md) — full-history retention rewards and optional future DCL delivery economics.
+- [Performance and storage research](performance-and-storage.md) — signature-size impact, storage modeling, and optimization areas.
+- [Performance target research](performance-targets-research.md) — measured comparison inputs and provisional benchmark targets.
+- [PQC Continuity Engine](continuity-engine.md) — proposed key lifecycle and algorithm-transition workflow.
+- [Threat model](threat-model.md) — assets, trust assumptions, threats, controls, and release evidence.
+- [Randomness and entropy design](randomness-design.md) — protocol-level verifiable randomness research and entropy-source plan.
 
-The demo uses existing standards and an open-source JavaScript library for a browser-local experiment. It does not implement a blockchain, consensus, or privacy system.
+## Current evidence
+
+The browser demo uses existing post-quantum and symmetric cryptographic components for a local message experiment. PQC Workbench is a separate migration-planning project. The proposed blockchain, consensus network, native randomness beacon, and shielded domain remain planned engineering work.
+
+NIST standardization applies to algorithms; an algorithm name alone does not validate a library, chain, or deployment. Public claims will track implementation evidence and independent review.
