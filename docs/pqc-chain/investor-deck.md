@@ -1,105 +1,73 @@
-# PQC Chain — investor deck draft
+# PQC Chain — investor deck narrative
 
-**Working title · Research stage · Updated 28 December 2026**
+**Research stage · Proposed 12-month raise: US$600,000 · Local testnet target: mid-January 2027, funding-dependent**
 
----
+## 1 — Applications need a post-quantum path across the chain
 
-## 1 — A chain migration should cover the whole trust path
+Quantum migration reaches transaction authorization, validators, client proofs, peer communication, bridges, and key recovery. Larger post-quantum signatures change bandwidth, verification, and storage costs. PQC Chain pairs a whole-chain migration design with familiar Solidity development.
 
-Long-lived assets and public infrastructure may need to plan for post-quantum cryptography across transaction signing, validators, peer channels, light clients, bridges, and upgrade keys.
+## 2 — Map cryptography across the full network
 
-PQC Chain is a research proposal for a transparent settlement network that makes those dependencies visible and measurable.
+ML-DSA-65 is the candidate for signatures, and ML-KEM-768 is the candidate for key establishment where supported. A CometBFT-style BFT engine with an EVM application is the current stack baseline to test. The planned Continuity Engine coordinates versioned key transitions and upgrade paths.
 
-**No live chain, testnet, token, customers, revenue, or security audit exists today.**
+## 3 — Public EVM apps lead; shielded transactions broaden the use cases
 
----
+The public domain supports transparent transfers and EVM contract deployment and execution. A later same-chain shielded domain is planned for users who need specified transaction details protected. Games, digital assets, payment experiments, and future randomness can attract developers and repeat application activity. Devnet will measure adoption, transaction mix, reliability, and service demand.
 
-## 2 — The gap is end-to-end migration
+PQC is proposed for public fees, validator security, and shared governance. PQC-VOID is planned as a later asset for shielded fees and privacy-domain governance, with selective distribution and a one-way exit to PQC.
 
-- Replacing a wallet signature alone leaves consensus and operational keys exposed to classical assumptions.
-- Public ledger data remains public. Channel encryption does not create transaction privacy.
-- PQ algorithms increase key, signature, bandwidth, and integration costs.
-- Institutions need a migration path they can review, benchmark, stage, and operate.
+## 4 — Existing proof previews the cryptographic developer path
 
-The project will measure these trade-offs before making network claims.
+The browser demo creates an ML-KEM shared secret, derives an AES-GCM key, signs the envelope with ML-DSA, and checks tampering locally. PQC Workbench is a separate migration-planning and heuristic-scanning project. The demo and Workbench are current proof of related engineering work; the blockchain is the next build milestone.
 
----
+- Demo: https://pqc-workbench.vercel.app/pqc-chain
+- Source: https://github.com/Uri3lArchangel/pqc-workbench
 
-## 3 — One proposed state machine, two visibility policies
+## 5 — Build local first, then public devnet, then mainnet
 
-**Public lane — proposed first**
-Transparent settlement; transaction authentication with a standardized PQ signature; validator, client, and upgrade coverage designed into the security boundary.
+1. **Local testnet:** ten-validator rehearsal, transparent transfers, and EVM contracts. Target to begin by mid-January 2027, dependent on funding and specialist availability.
+2. **Public devnet:** ten independent operators, faucet assets, dApp examples, monitoring, and public performance results.
+3. **Mainnet:** launch after sustained devnet operation, independent security reviews, key and incident plans, economics, and legal readiness.
+4. **Shielded domain:** add after proof, metadata, fee, recovery, and data-availability design is reviewed; launch PQC-VOID separately.
 
-**Private lane — later research**
-Commitments and proofs with encrypted payloads. Proof family, parameters, data availability, and metadata defenses are not selected. No anonymity claim is made.
+## 6 — Ten validators have a clear testnet quorum
 
-Both lanes would share one network if the private design passes independent review. The private lane is not implemented.
+The baseline is CometBFT-style BFT with EVM execution. Ten equal-power validators require seven votes to commit. Up to three Byzantine validators fit the less-than-one-third fault model. Three unavailable validators leave seven votes; four leave six, so finality pauses until quorum returns. The testnet uses curated, independent operators and no valuable stake. The full plan covers admission, rotation, signer recovery, partitions, and client compatibility.
 
----
+## 7 — Verifiable randomness could support new contract designs
 
-## 4 — Use existing standards, not a new cipher
+The planned Solidity interface exposes a verified common value synchronously during contract execution. The protocol freezes a transaction batch, verifies an entropy-backed beacon, and then executes the EVM. Physical entropy providers and quantum-lab sources can contribute input. Funding supports the beacon design, fairness and withholding analysis, device/lab work, and latency measurements.
 
-- ML-KEM-768 (NIST FIPS 203) for key establishment
-- ML-DSA-65 (NIST FIPS 204) for signature candidate
-- TLS 1.3 from maintained libraries for peer channels; evaluate supported PQ or hybrid modes
-- AES-256-GCM and HKDF-SHA-256 in the browser-local learning demo
-- No custom KEM combiner, signature, proof system, or anonymity primitive
+## 8 — Two assets map to distinct network services
 
-Standardization does not certify a specific implementation or deployment.
+The provisional PQC model uses a one-billion maximum supply with draft allocations of 25% validator/security, 20% ecosystem grants, 15% community distribution, 15% treasury/operations, 10% creator, 5% future contributors, and 10% full-history archive reserve. These are planning inputs; vesting and launch details remain to be finalized.
 
----
+PQC supports public fees, validator security, and chain-wide governance. PQC-VOID supports shielded fees and privacy-domain governance after that domain is ready. Compute, persistent state, archive bytes, and retrieval have separate proposed fee paths. Market price and returns are not promised.
 
-## 5 — Early proof of work is small and inspectable
+## 9 — US$600,000 funds a 12-month build program
 
-Today’s browser demo locally generates ephemeral keys, encapsulates a shared secret, derives an AES-GCM key, signs the encrypted envelope, and checks tampering before decryption.
+| Use of funds | Target |
+| --- | ---: |
+| Protocol, EVM, and post-quantum engineering | $300,000 |
+| Independent consensus, cryptography, and security review | $90,000 |
+| Entropy/randomness prototype and lab or QRNG access | $60,000 |
+| Local testnet, public devnet infrastructure, and validator operations | $55,000 |
+| Legal, entity, IP, and operating setup | $35,000 |
+| Delivery contingency and grant administration | $60,000 |
+| **Total** | **$600,000** |
 
-PQC Workbench is a separate open-source migration planner and heuristic scanner. It shows current engineering direction; it is not evidence of chain security, customer deployments, or FIPS validation.
+The estimate funds local and public testnets, PQ/EVM integration, benchmarks, randomness research, independent reviews, and a mainnet-readiness report. Funding can come through grants, technical sponsorship, or milestone-based pre-seed support.
 
-**Try:** https://pqc-workbench.vercel.app/pqc-chain
-**Source:** https://github.com/Uri3lArchangel/pqc-workbench
+## 10 — Devnet measures reliability and volume drivers
 
----
+- Consensus operation under validator outages, partitions, and recovery.
+- Complete PQ account authorization, validator signatures, and client verification.
+- Developer activation, deployed contracts, returning users, and transaction mix.
+- Randomness fairness, withholding behavior, and added latency.
+- Archive cost, retrieval demand, and funded DAL coverage.
 
-## 6 — The research plan has decision gates
+These measures test the adoption and volume thesis before mainnet.
 
-1. Independent cryptography and consensus review; publish protocol boundaries and target security claims, including the proposed account/service key-transition state machine.
-2. Review QCE replay, downgrade, recovery, and finality behavior; benchmark ML-DSA consensus traffic, validator signing, client proofs, and operational recovery.
-3. Build a public, non-production multi-validator devnet only if the review supports feasibility.
-4. Study a transparent proof candidate and metadata leakage separately.
-5. Decide whether mainnet and any token are justified after evidence and legal review.
+## 11 — Funding and partners
 
-Each phase can stop if safety or performance does not hold.
-
-**QCE remains a design proposal, not implemented chain functionality.** Its product hypothesis is a reusable migration control plane with dependency inventory, policy checks, staged transitions, and reviewable evidence. Validator-key rotation is out of scope until its BFT safety properties are independently established. No zero-downtime or production-readiness claim is made.
-
----
-
-## 7 — Fund research, not a token sale
-
-The first financing target is non-dilutive research support or a carefully scoped technical pre-seed for independent review, a public specification, reproducible benchmarks, and a small devnet proof.
-
-A planning budget must be validated with specialist quotes before an application is filed. No allocation, supply, price, TGE, yield, validator slot, or investment return is offered.
-
-Possible future operating revenue: PQC migration reviews and staged integration services through Workbench. No revenue is claimed.
-
----
-
-## 8 — A narrower token plan reduces risk
-
-PQC and PQC-void are working names only. Recommendation: no token now, and no second governance coin.
-
-If a future network needs an asset, evaluate one native fee and validator asset after a consensus design, economic model, distribution plan, capture analysis, and jurisdiction-specific legal review. A separate coin does not make a transfer private.
-
----
-
-## 9 — What we are asking for
-
-- Cryptography and consensus reviewers willing to challenge the scope
-- Research grant support for an open, auditable feasibility study
-- Infrastructure partners interested in a later non-production devnet
-- Early design partners to define measurable migration and performance requirements
-
-The present ask is for technical scrutiny and milestone-based research funding, not a token purchase.
-
-**Founder:** Babatunde Omole-Ohonsi (unincorporated solo research project)
-**Contact:** GitHub profile and project repository linked above.
+We are seeking US$600,000 for 12 months of engineering and review, post-quantum and EVM specialists, a randomness research partner, and ten independent public-devnet operators. Babatunde Omole-Ohonsi is building PQC Chain as a separate project from PQC Workbench. The Workbench is current evidence of PQC engineering work.

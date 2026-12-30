@@ -1,82 +1,96 @@
-# PQC Chain — draft research whitepaper
+# PQC Chain — concept paper
 
-**Version:** 0.1 · **Date:** 2026-12-28 · **Status:** concept and browser demo; not a launched chain or investment offer.
+**Version:** 0.2 · **Date:** 2026-12-24 · **Stage:** research and prototype planning
 
 ## Abstract
 
-PQC Chain is a research proposal for a settlement network designed to migrate cryptographic integrity and authenticated communication to standardized post-quantum algorithms. It separates a transparent public lane from a future privacy lane that would publish commitments and proofs while keeping private payloads off-chain. It does not claim a novel cipher or zero-knowledge construction.
+PQC Chain is a proposed smart-contract network with a staged path toward post-quantum security. The first product is a transparent public chain for dApp developers and early movers, followed by a shielded transaction domain. The architecture prioritizes familiar EVM development, a ten-operator BFT testnet, and algorithm agility across user authorization, consensus, peer communication, and upgrades.
 
-The current proof of work is a browser-local message demo: ML-KEM-768 establishes a shared secret, HKDF-SHA-256 derives an AES-256-GCM key, and ML-DSA-65 signs the resulting envelope. It is not a chain, production service, certification, or evidence that proposed consensus or privacy works.
+The project uses standardized algorithms and maintained implementations rather than inventing cryptographic primitives. Current proof of work is a browser-local message demo and the separate PQC Workbench project. The blockchain implementation begins with the local testnet milestone.
 
-## 1. The problem
+## 1. Motivation
 
-Quantum migration is an end-to-end systems problem. A chain can use a post-quantum transaction signature and still rely on classical validator signatures, peer channels, bridges, light-client proofs, update systems, or administrator keys. Public ledger data stays public even when peer traffic is encrypted. Privacy needs a separate data model and proof system; a key exchange does not hide an on-chain transaction.
+Quantum computing creates a long-term migration risk for widely used public-key cryptography. The challenge is system-wide: transaction authorization, validator votes, client proofs, peer channels, bridges, release systems, and key recovery each need an explicit cryptographic plan. AI can help discover implementation and configuration weaknesses, but it does not by itself defeat correctly implemented cryptography.
 
-The project asks whether a network can make these boundaries explicit: which data is public, which role each algorithm serves, where compatibility is measured, and what evidence is required before a security claim is made.
+PQC Chain aims to make this migration path visible to application developers. Solidity-compatible tooling lowers the initial learning cost, while the protocol plan measures the effect of larger post-quantum keys and signatures on bandwidth, storage, verification, and recovery.
 
-## 2. Design principles
+## 2. Product stages
 
-1. Use NIST-standardized algorithms for their defined roles: ML-KEM for key establishment and ML-DSA for signatures.
-2. Use maintained libraries and protocol standards; do not create a proprietary primitive.
-3. Keep public settlement inspectable and make any private path opt-in, separately reviewed, and explicit about metadata leakage.
-4. Treat consensus, bridges, clients, and upgrades as part of the quantum-security boundary.
-5. Gate token issuance and mainnet claims on working software, independent review, legal advice, and public risk disclosure.
+### Local testnet
 
-## 3. Proposed system
+Run a local chain and a ten-validator rehearsal using test assets. The planned v1 supports transparent transfers and smart-contract deployment and execution. The target is mid-January 2027, subject to funding and specialist availability.
 
-### Public lane
+### Public devnet
 
-The public lane would support transparent transfers and application events. Transaction signatures are proposed to use ML-DSA-65 (FIPS 204), subject to benchmarking, wallet support, and reviewed transaction encoding. Public data is not confidential.
+Open a developer network with ten independently operated validators, faucet assets, contract examples, monitoring, and published performance results. Developers and early movers can test application behavior without mainnet assets or customer data.
 
-The validator consensus protocol is not selected. The network must not inherit Ed25519 validator or light-client signatures and then call itself post-quantum. ML-DSA signatures are much larger than common classical signatures, and standardized threshold or aggregate ML-DSA signatures are not assumed. Consensus throughput, block size, bandwidth, denial-of-service limits, and Byzantine safety need measured prototypes.
+### Mainnet
 
-### Authenticated peer communication
+Mainnet follows sustained devnet operation, independent security review, incident and key-management readiness, economic modeling, and legal review. The timing is determined by evidence from those gates.
 
-Peer and client channels should use TLS 1.3 from maintained implementations. Where the chosen library and both endpoints support a published PQ hybrid key-establishment group, evaluate that group in the actual deployment. Do not create a custom combiner. A pure ML-KEM path is appropriate only when the full protocol and implementation support it.
+### Shielded domain
 
-A KEM establishes a shared secret. It does not authenticate the sender and does not encrypt arbitrary data directly. Authentication, KDF context, AEAD, nonce handling, downgrade behavior, and key lifecycle must be part of the selected protocol.
+Add a second same-chain transaction domain after its proof, metadata, data-availability, fee, and recovery design has been selected and reviewed. PQC-VOID is the planned separate asset for shielded transaction fees and privacy-domain governance, with a selective later distribution and a proposed one-way route to public PQC.
 
-### Key continuity engine
+## 3. Architecture
 
-The proposed PQC Continuity Engine coordinates versioned account and service keys across a planned algorithm transition. It stages a replacement key, binds current-key authorization and new-key possession to a domain-separated transition, schedules activation at a finalized boundary, and retains a receipt linking the old and new generations. After cutover, a retired key cannot sign new actions; old records remain verifiable under the policy active at signing time. Normal transactions use one active key, so the two-key authorization is limited to the rotation event.
+### EVM application runtime
 
-This is a design proposal, not implemented code. Validator key rotation is gated on the selected BFT protocol and its safety/liveness review. The engine uses maintained implementations and standards; it is not a custom signature scheme or a guarantee of zero downtime. See [PQC Continuity Engine](./continuity-engine.md) for proposed states, security invariants, failure boundaries, and release gates.
+The current runtime direction is EVM-compatible execution with Solidity tooling. A CometBFT-style BFT engine is the leading consensus baseline to evaluate. A pinned-version compatibility spike will determine whether the stack supports the transaction authorization, validator signatures, client proofs, and randomness path required by the design.
 
-### Private-lane candidate
+### Ten-validator testnet
 
-A future private lane could commit to balances or state updates and publish nullifiers plus zero-knowledge proofs. Private payloads would be encrypted for authorized parties and carried off-chain or through an explicitly designed data-availability layer. The chain would verify a proof and update a commitment root.
+The local and public developer networks are planned around ten equal-power, independently operated validators. Under the CometBFT-style baseline, a commit requires seven of ten votes. The network can continue to form quorum with up to three unavailable validators; with four unavailable, finality halts safely. Validator admission, changes, key rotation, partition handling, and recovery are described in the [consensus design](consensus-design.md) and [validator onboarding plan](validator-selection.md).
 
-A transparent STARK-style system is a research candidate because pairing-based proof systems rely on discrete-log assumptions that do not meet this project's post-quantum goal. This does not establish that a selected STARK is secure against quantum attackers. Proof soundness, field and hash choices, quantum margins, circuit correctness, prover and verifier costs, setup assumptions, and denial-of-service resistance require review before selection. Do not invent a replacement anonymity primitive.
+### Post-quantum cryptography
 
-Confidentiality is bounded. Amount, timing, transaction size, network origin, relayer behavior, and repeated interactions can reveal patterns. Investigate batching, fees, traffic shaping, selective disclosure, and abuse controls without claiming perfect anonymity or adding a hidden administrator backdoor.
+ML-DSA-65 (NIST FIPS 204) is the leading candidate for transaction and validator signatures. ML-KEM-768 (NIST FIPS 203) is a key-establishment candidate for supported authenticated channels. AES-256-GCM and HKDF-SHA-256 are used in the browser demo. Each algorithm has a specific role; the network must define exact encodings, authentication, nonce rules, key lifecycle, and downgrade behavior.
 
-## 4. Cryptographic roles
+Standard EVM account authorization commonly uses secp256k1, so a post-quantum validator key does not alone create a post-quantum transaction path. The chain's versioned user-authorization envelope and full key path are part of the funded engineering and review work.
+
+### Cryptographic agility
+
+The proposed PQC Continuity Engine tracks versioned key profiles and coordinates key transitions. A transition binds authorization by the current key with proof of possession of the replacement key, activates at a finalized boundary, and preserves a verifiable history. Validator-key changes must also obey the consensus engine's safety rules. Agility is an operational design goal; each supported algorithm and transition still requires implementation and review.
+
+### Randomness
+
+The planned contract interface exposes deterministic, verifiable randomness to contracts without an application callback. The research design freezes a transaction batch, verifies a common entropy-backed beacon, then executes the EVM. Physical entropy devices and quantum-lab sources may contribute inputs, while protocol verification, anti-withholding behavior, and deterministic replay protect consensus. The beacon is not implemented; the construction and performance will be researched and reviewed before use.
+
+### Data and execution efficiency
+
+The design targets bounded execution and state growth, compact canonical transaction encoding, incremental commitments, verified snapshots for validator catch-up, and full-history Data Availability Layer (DAL) nodes. Up to 50 funded full-history slots are proposed for retention coverage, with usage-based retrieval payments. Data Channel Layer (DCL) relays or caches remain an optional upgrade if measured delivery tests show a clear benefit.
+
+### Shielded transactions
+
+The planned shielded domain uses commitments, nullifiers, proofs, and encrypted payload references. The proof system, circuit, hash parameters, and availability design remain to be selected. The goal is to protect specified transaction details while documenting metadata that remains observable. The design will use reviewed components and publish its privacy assumptions.
+
+## 4. Token and service model
+
+PQC is proposed for public-chain fees, validator security, and chain-wide governance. The provisional planning scenario uses a one-billion maximum supply with allocations to validator security, ecosystem development, community distribution, treasury, creator, future contributors, and full-history archive retention. The planning percentages and vesting schedule are in [tokenomics](tokenomics-draft.md) and are not issued terms.
+
+PQC-VOID is proposed for shielded-domain fees and privacy-specific governance after that domain is available. The intended direction is a selective later distribution and one-way exit to PQC; its accounting and rate require a reviewed specification.
+
+Separate fee paths are planned for contract computation, persistent state growth, archive bytes, historical retrieval, and future verified DCL delivery. These paths connect usage to the resources applications consume. Demand depends on useful applications and service reliability; no transaction volume or token return is guaranteed.
+
+## 5. Funding and evidence
+
+The working funding proposal is US$600,000 for a 12-month program covering protocol and EVM engineering, independent review, randomness research, validator infrastructure, and legal and operational setup. The funding goal is to deliver a local testnet, public ten-validator devnet, reproducible performance and recovery evidence, and a mainnet-readiness recommendation.
+
+Potential application use includes games, digital assets, payment experiments, and infrastructure services that need smart-contract execution, planned post-quantum migration, verifiable randomness, or shielded transactions. Developer activity, repeat usage, reliability, and measured fees are the evidence required to validate demand.
+
+## 6. Cryptographic roles
 
 | Role | Candidate | Status |
 | --- | --- | --- |
-| KEM | ML-KEM-768, NIST FIPS 203 | Standardized algorithm; implementation and protocol selection remain deployment-specific. |
-| Signature | ML-DSA-65, NIST FIPS 204 | Standardized algorithm; wallet, validator, and consensus integration is unbuilt. |
-| Symmetric AEAD | AES-256-GCM | Established AEAD; unique nonces and correct key derivation remain mandatory. |
-| Key derivation | HKDF-SHA-256, RFC 5869 | Used in the local demo with domain-separated context; production needs a reviewed construction. |
-| State hashing and private proofs | Not selected | Requires quantum-aware analysis and independent review. |
+| Key establishment | ML-KEM-768, NIST FIPS 203 | Standardized algorithm; deployment protocol and authentication remain to be integrated. |
+| Digital signatures | ML-DSA-65, NIST FIPS 204 | Standardized algorithm; user and validator paths require chain integration and performance testing. |
+| Symmetric encryption | AES-256-GCM | Used in the local demo; production nonce and key lifecycle rules require protocol specification. |
+| Key derivation | HKDF-SHA-256, RFC 5869 | Used in the local demo with context separation. |
+| State hashing and private proofs | To be selected | Requires chain-specific and quantum-aware review. |
 
-NIST standards specify algorithms; they do not certify the browser package, chain, hardware module, or deployment described here.
+## 7. Research and release gates
 
-## 5. Token and governance
-
-PQC and PQC-void are working labels only. No ticker is reserved, and no supply, allocation, price, TGE, sale, or return promise exists. The recommendation is to launch no token while the chain is only a proposal.
-
-If a network later needs an economic asset, evaluate one native asset for fees and validator security. A second governance asset creates additional capture, liquidity, compliance, and incentive complexity without providing privacy by itself. Research fee relayers or privacy-preserving fee flows before considering another utility asset.
-
-## 6. Business model and funding
-
-The near-term work is research and engineering, not a token sale. Potential non-token revenue includes paid PQC migration reviews, scoped staging pilots, protocol integration support, and later operator or developer tooling. None has been validated as revenue.
-
-The first funding milestone should pay for a protocol specification, independent cryptographic and consensus architecture review, a small public testnet prototype, and reproducible benchmark/security tests. Exact budget and round terms remain uncommitted until specialist scope and costs are verified. Grants and research partners are a better first route than selling an unbuilt token.
-
-## 7. Principal risks
-
-Large signatures may make validator messages expensive. Consensus safety may fail if signature replacement changes protocol assumptions. The JavaScript demo is not the intended validator deployment provider. Quantum-safe zero knowledge is a research challenge. Private metadata can deanonymize users. Privacy can conflict with institutional audit needs. Dual-token governance can fragment incentives. A novel L1 has adoption, validator concentration, bridge, and ecosystem risks independent of cryptography.
+The funded engineering plan will pin the stack versions, define transaction formats, prove deterministic state transitions, test ten-validator failure cases, measure PQ signature costs, and review randomness and shielded proofs. A public mainnet decision follows sustained devnet evidence, independent audits, closed critical findings, operational runbooks, and legal and economic review.
 
 ## References
 
@@ -86,4 +100,3 @@ Large signatures may make validator messages expensive. Consensus safety may fai
 - [NIST Post-Quantum Cryptography project](https://csrc.nist.gov/Projects/Post-Quantum-Cryptography)
 - [RFC 5869 — HKDF](https://www.rfc-editor.org/rfc/rfc5869)
 - [NIST SP 800-38D — GCM](https://csrc.nist.gov/pubs/sp/800/38/d/final)
-- [Noble post-quantum JavaScript library](https://github.com/paulmillr/noble-post-quantum)
