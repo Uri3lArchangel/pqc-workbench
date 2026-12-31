@@ -6,7 +6,7 @@
 
 PQC Chain is a proposed smart-contract network with a staged path toward post-quantum security. The first product is a transparent public chain for dApp developers and early movers, followed by a shielded transaction domain. The architecture prioritizes familiar EVM development, a ten-operator BFT testnet, and algorithm agility across user authorization, consensus, peer communication, and upgrades.
 
-The project uses standardized algorithms and maintained implementations rather than inventing cryptographic primitives. Current proof of work is a browser-local message demo and the separate PQC Workbench project. The blockchain implementation begins with the local testnet milestone.
+The project uses standardized algorithms and maintained implementations rather than inventing cryptographic primitives. Current proof of work includes a browser-local message demo, the separate PQC Workbench project, and a [single-process chain prototype](https://github.com/Uri3lArchangel/pqc-chain) that authorizes a public transfer with ML-DSA-65 and commits deterministic block/state roots. The distributed blockchain begins with the local testnet milestone.
 
 ## 1. Motivation
 

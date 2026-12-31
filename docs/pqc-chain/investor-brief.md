@@ -1,6 +1,6 @@
 # PQC Chain investor brief
 
-**Stage:** research and prototype planning. **Near-term target:** begin a local testnet by mid-January 2027, subject to funding and specialist availability.
+**Stage:** research plus a runnable single-process local ledger prototype. **Near-term target:** begin a ten-validator local testnet by mid-January 2027, subject to funding and specialist availability.
 
 ## Investment thesis
 
@@ -36,10 +36,11 @@ The product path is:
 ## Current proof of work
 
 - Browser-local cryptographic demo using ML-KEM-768, HKDF-SHA-256, AES-256-GCM, and ML-DSA-65.
+- [Local chain code prototype](https://github.com/Uri3lArchangel/pqc-chain): an ML-DSA-65-authorized public transfer, deterministic state/block commitments, and replay-verified saved ledger. It is single-process code without networking, consensus, or EVM execution.
 - PQC Workbench, a separate open-source migration-planning project and heuristic crypto inventory.
 - Published design work for the proposed chain, ten-validator consensus model, two-asset token plan, and randomness research.
 
-The demo and Workbench show current engineering direction. They are not a running chain or evidence of customer deployments, production security, or certification.
+The browser message demo and Workbench show adjacent engineering direction. The local chain prototype demonstrates one executable transfer path, but it is not a distributed testnet and does not establish customer deployments, production security, or certification.
 
 ## Funding proposal
 

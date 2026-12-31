@@ -1,6 +1,6 @@
 # PQC Chain performance and storage research
 
-**Status:** engineering research plan, not a performance claim. There is no chain implementation or validator benchmark yet.
+**Status:** engineering research plan, not a performance claim. A local single-process ledger prototype now exists in the [PQC Chain repository](https://github.com/Uri3lArchangel/pqc-chain). There is no networked consensus implementation, validator benchmark, or measured chain throughput yet.
 
 ## Scope and evidence
 

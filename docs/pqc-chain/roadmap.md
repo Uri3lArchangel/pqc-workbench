@@ -4,9 +4,9 @@ The build proceeds local first, then a public developer network, and then mainne
 
 ## 0. Design and prototype baseline
 
-Document the architecture and threat model; pin a candidate EVM/BFT stack; scope PQ account and validator authorization; and test the browser-local ML-KEM/ML-DSA message flow. The Continuity Engine and native randomness are design workstreams, not chain features yet.
+Document the architecture and threat model; pin a candidate EVM/BFT stack; scope PQ account and validator authorization; and test the browser-local ML-KEM/ML-DSA message flow. A separate [Go local-chain repository](https://github.com/Uri3lArchangel/pqc-chain) now proves a public ML-DSA-65-signed transfer, deterministic commitments, and ledger replay in one process. The Continuity Engine and native randomness are design workstreams, not chain features yet.
 
-**Evidence:** versioned protocol plan; documented transaction and key-transition states; reproducible local demo behavior; selected test workload; initial dependency inventory; funded engineering and review scope.
+**Evidence:** versioned protocol plan; documented transaction and key-transition states; reproducible browser message demo and local chain transfer; selected test workload; initial dependency inventory; funded engineering and review scope. The local transfer is not multi-validator consensus evidence.
 
 ## 1. Local testnet — target mid-January 2027
 
