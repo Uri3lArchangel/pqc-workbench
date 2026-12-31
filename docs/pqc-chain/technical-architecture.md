@@ -6,7 +6,7 @@
 
 Clients and wallets use proposed ML-DSA transaction signatures and TLS 1.3 with supported PQ or hybrid key establishment. A peer network connects validators. BFT consensus commits public state or future commitment roots. A future private-proof verifier may share the state machine. PQ validator and light-client signatures are mandatory gates.
 
-The current demo covers only a local message envelope. It does not model consensus, transaction execution, validators, networking, or private proofs.
+The separate [local chain prototype](https://github.com/Uri3lArchangel/pqc-chain) now models a single-process public transfer ledger with ML-DSA-65 authorization, deterministic block/state commitments, and replay verification. It does not model consensus, EVM execution, validators, networking, or private proofs. The browser-local message envelope remains a separate demo; it does not connect to the chain prototype.
 
 The proposed PQC Continuity Engine is a separate key lifecycle control plane for account and service signing: inventory and readiness planning, versioned public-key profiles, two-key-authorized transitions, finalized activation, and historical receipts. See [continuity-engine.md](./continuity-engine.md). It is not implemented. Validator key migration remains a BFT-specific design gate. Crypto agility is a design goal, not a guarantee that the system will be foolproof or immune to future cryptanalysis.
 
@@ -31,7 +31,7 @@ This is a learning demonstrator. The JavaScript integration is not FIPS 140 vali
 
 ## Consensus and validator design
 
-The current baseline is a CometBFT-style BFT engine with an EVM application, pending a pinned-version compatibility spike. The planned first validator set has ten equal-power operators: seven votes commit a block, three unavailable operators can leave quorum, and four unavailable operators stop finality. Before adoption, account for validator vote and proposal signatures; enrollment, rotation, recovery, and slashing evidence; light-client and finality proofs; bridge, oracle, admin, and upgrade keys; peer authentication and client APIs; transaction encoding and replay protection; and adversarial load, bandwidth, block size, finality, and recovery.
+The leading implementation candidates are documented in the [chain technology direction](https://github.com/Uri3lArchangel/pqc-chain/blob/main/docs/tech-stack.md): Go for the protocol, CometBFT-style BFT, and an EVM application. The local prototype is dependency-free and does not include those frameworks. The planned first validator set has ten equal-power operators: seven votes commit a block, three unavailable operators can leave quorum, and four unavailable operators stop finality. Before adoption, account for validator vote and proposal signatures; enrollment, rotation, recovery, and slashing evidence; light-client and finality proofs; bridge, oracle, admin, and upgrade keys; peer authentication and client APIs; transaction encoding and replay protection; and adversarial load, bandwidth, block size, finality, and recovery.
 
 ML-DSA signature size and lack of assumed standardized aggregation make consensus benchmarking a first-class task. Preserve the selected BFT protocol's safety and liveness arguments after signature changes. A security-critical classical fallback blocks a post-quantum integrity claim.
 
