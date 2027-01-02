@@ -1,26 +1,26 @@
 # PQC Chain investor brief
 
-**Stage:** research plus a runnable single-process local ledger prototype. **Near-term target:** begin a ten-validator local testnet by mid-January 2027, subject to funding and specialist availability.
+**Stage:** research-stage chain with a working ten-validator localhost integration. **Near-term target:** harden the local testnet foundation and publish a developer testnet plan by mid-January 2027, subject to funding and specialist availability.
 
 ## Investment thesis
 
-PQC Chain is a proposed EVM-style network built for applications that want familiar smart-contract tooling and a planned path to post-quantum security across accounts, validators, channels, and upgrades. The public chain comes first. A shielded domain and its separate PQC-VOID asset follow after the privacy and proof design is ready.
+PQC Chain is a proposed smart-contract network for developers who want a measured migration path toward post-quantum cryptography. The current code is a Go ledger and CometBFT integration spike using ML-DSA-65 transaction authorization; EVM execution is not implemented. The public chain comes first. A shielded transaction domain and its separate PQC-VOID asset are later design work, not current functionality.
 
-The project is designed to turn post-quantum migration into a developer-accessible chain feature: teams can deploy contracts, transfer test assets, and integrate services while the network measures larger signatures, validator operation, state growth, and migration costs. Its proposed differentiation combines EVM developer access, chain-wide cryptographic agility, a public-to-shielded product path, and research into native verifiable randomness.
+The project is designed to make post-quantum migration measurable at protocol level: transaction authorization, validator operation, client proofs, state growth, and future algorithm transitions. Its proposed differentiation combines familiar Solidity-compatible development (a future milestone), versioned cryptographic migration, a public-to-shielded product path, and research into native verifiable randomness. None of the latter three are complete chain-wide features today.
 
 ## Why applications could use it
 
-- **Lower adoption friction:** Solidity and familiar EVM tools give dApp developers a practical way to test the chain.
+- **Lower adoption friction (planned):** Solidity and familiar EVM tools are the intended contract path, but EVM execution has not been implemented.
 - **Security migration path:** the design accounts for post-quantum signatures and staged algorithm upgrades across more than wallet keys alone.
 - **Multiple application types:** transparent apps can use the public domain first; a later shielded domain can support use cases that need transaction confidentiality.
 - **Protocol services:** native randomness research and separate compute, archive, and retrieval fees could support games, digital assets, payment experiments, and data services.
 - **Ecosystem growth loop:** developer onboarding, grants, usable contracts, and repeat transactions create a path from testnet activity to fee-paying mainnet use.
 
-The volume thesis connects familiar EVM onboarding with applications that generate repeat interactions: game rounds, digital-asset activity, payment experiments, and later shielded transactions. Contract compute, archive retention, retrieval, and a future randomness service create additional usage-linked demand. The devnet will track active developers, returning wallets, deployed contracts, transaction mix, and service demand as these routes are built.
+The adoption thesis is that familiar developer tooling and repeat-use applications could attract transactions over time. Games, digital-asset activity, payment experiments, and later shielded transactions are hypotheses, not validated demand. Contract compute, archive retention, retrieval, and a future randomness service are proposed usage-linked services. A public devnet would track active developers, returning wallets, deployed contracts, transaction mix, and service demand before any volume claim is made.
 
 ## Architecture and product path
 
-The current consensus baseline is an established CometBFT-style BFT engine with an EVM application. It remains a candidate pending a pinned-version compatibility spike. With ten equal-power validators, the baseline requires seven votes to commit; up to three Byzantine validators fit the less-than-one-third fault assumption. Three unavailable validators leave seven votes; four leave six and stop finality. The [consensus design](consensus-design.md) details admission, rotation, recovery, and PQ signature gates.
+The current network integration uses CometBFT v0.40.1 with ten equal-power local validators. A fresh V2 run passed one signed transfer, a supervised validator restart, and replay verification of all ten stores across twenty processes on one host. Its expected commit threshold is seven votes; four unavailable validators would stop finality. This is an integration spike, not an independently operated or geographically distributed testnet. The [consensus design](consensus-design.md) details admission, rotation, recovery, and PQ signature gates.
 
 The intended validator signature candidate is NIST ML-DSA-65. Current Cosmos documentation describes validator-key support, while identifying 3,309-byte signatures, EVM account-signature limitations, and IBC light-client/relayer compatibility work. The user transaction path must be separately designed so post-quantum validator keys do not leave default secp256k1 EVM authorization as an unaddressed gap. [CometBFT](https://github.com/cometbft/cometbft/blob/main/spec/README.md), [Cosmos EVM](https://docs.cosmos.network/evm/latest/documentation/overview), and [Cosmos post-quantum key guidance](https://docs.cosmos.network/sdk/next/keys/post-quantum-keys) inform the baseline.
 
@@ -28,19 +28,19 @@ For contract randomness, the proposal is to freeze a transaction batch, generate
 
 The product path is:
 
-1. **Local testnet:** locally run chain and ten-validator rehearsal with test assets. Target: mid-January 2027, dependent on funding and team availability.
-2. **Public devnet:** ten independently operated validators, developer onboarding, faucet, contract examples, monitoring, and published benchmarks.
-3. **Mainnet:** proceed after sustained devnet evidence, independent security reviews, key/incident operations, economic and legal readiness.
+1. **Local testnet foundation:** harden the current ten-validator localhost integration, add adversarial/recovery coverage, and document reproducible runs. Mid-January 2027 is a planning target, dependent on funding and specialist availability.
+2. **Public devnet:** only after multi-machine operation is tested; add independent validator operators, developer onboarding, faucet, contract examples after EVM work, monitoring, and published benchmarks.
+3. **Mainnet:** proceed only after sustained devnet evidence, independent security reviews, key/incident operations, economic and legal readiness.
 4. **Shielded domain:** add the private transaction path and launch PQC-VOID later, after proof, metadata, recovery, and fee reviews.
 
 ## Current proof of work
 
 - Browser-local cryptographic demo using ML-KEM-768, HKDF-SHA-256, AES-256-GCM, and ML-DSA-65.
-- [Local chain code prototype](https://github.com/Uri3lArchangel/pqc-chain): an ML-DSA-65-authorized public transfer, deterministic state/block commitments, and replay-verified saved ledger. It is single-process code without networking, consensus, or EVM execution.
+- [Local chain code prototype](https://github.com/Uri3lArchangel/pqc-chain): ML-DSA-65-authorized public transfers, deterministic state/block commitments, V2 account inclusion/non-inclusion proofs, durable binary block records, and a CometBFT ten-validator localhost integration. The latest recorded run used twenty local processes on one host and passed transfer, supervised restart, and replay checks. It has no EVM execution, public network, or independent security review.
 - PQC Workbench, a separate open-source migration-planning project and heuristic crypto inventory.
 - Published design work for the proposed chain, ten-validator consensus model, two-asset token plan, and randomness research.
 
-The browser message demo and Workbench show adjacent engineering direction. The local chain prototype demonstrates one executable transfer path, but it is not a distributed testnet and does not establish customer deployments, production security, or certification.
+The browser message demo and Workbench show adjacent engineering direction. The local integration demonstrates a replicated transfer path on one host, but it is not a public or geographically distributed testnet and does not establish customer deployments, production security, or certification.
 
 ## Funding proposal
 
@@ -68,7 +68,7 @@ Compute, persistent state, archive bytes, and retrieval have separate fee paths.
 
 ## Founder and partners
 
-Babatunde Omole-Ohonsi is building PQC Workbench and leading the PQC Chain proposal. The Workbench is separate from the chain and is evidence of ongoing PQC engineering work.
+Babatunde Omole-Ohonsi is the solo founder leading the PQC Chain proposal. PQC Workbench is a separate project and adjacent evidence of ongoing PQC engineering work; it is not a component of the chain.
 
 - Workbench demo: https://pqc-workbench.vercel.app/
 - Workbench source: https://github.com/Uri3lArchangel/pqc-workbench
